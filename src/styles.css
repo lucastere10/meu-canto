@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bree Serif";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/bree-serif-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cabin";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fontes/cabin-latin.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Cabin", system-ui, sans-serif;
+  --font-nome: "Bree Serif", Georgia, serif;
+
+  --color-garrafa: #24463f;
+  --color-feltro: #315a51;
+  --color-feltro-claro: #396559;
+  --color-linha: #f4f6ee;
+  --color-linha-suave: #d5e3da;
+  --color-mostarda: #e9b13b;
+  --color-mostarda-clara: #f5c55a;
+  --color-tinta: #1c2f2a;
+  --color-aviso: #ffc9bb;
+
+  --radius-canto: 6px;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-garrafa);
+  scrollbar-color: var(--color-feltro-claro) var(--color-garrafa);
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--color-linha);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2 {
+  font-family: var(--font-nome);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-mostarda);
+  color: var(--color-tinta);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-mostarda);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

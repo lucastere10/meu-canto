@@ -1,0 +1,213 @@
+# Meu Canto: minuta e plano de desenvolvimento
+
+Versão 3, 29/12/2026. Fases 1 e 2 programadas e testadas com banco e bucket simulados; falta validar com o Neon e o Resend reais.
+
+## 1. O projeto
+
+**Problema.** Minha mãe fotografa cômodos da casa e pede à IA versões em estilos de que ela gosta. No ChatGPT gratuito, o limite de uso faz uma ideia levar dias, e os resultados se perdem no meio das conversas.
+
+**Solução.** Um aplicativo web instalável no celular (PWA) em que ela tira a foto, diz o que quer, recebe opções, pede ajustes e encontra tudo organizado por cômodo.
+
+**A primeira versão deu certo se** ela conseguir, sozinha e pelo celular, ir da foto a uma versão de que gostou e achar essa imagem de novo na semana seguinte.
+
+### O que entra
+
+- Entrar com e-mail e código de 6 dígitos, só para e-mails autorizados
+- Criar ambientes (Sala, Quarto, Varanda) e guardar fotos neles
+- Gerar opções a partir de uma foto e de um pedido em texto
+- Pedir ajustes em cima de uma opção gerada
+- Comparar antes e depois, favoritar, baixar e compartilhar
+- Conversar com a IA para pedir ideias, dentro de cada ambiente
+- Salvar estilos preferidos para reutilizar
+- Página pública com a ideia do projeto, link do portfólio e contato
+
+### O que fica de fora por enquanto
+
+Uso sem internet, lojas de aplicativos, cadastro aberto ao público, pagamentos, notificações e um segundo provedor de IA. O ditado do teclado do celular já cobre o pedido por voz.
+
+## 2. Decisões
+
+Todas foram aprovadas em 29/12/2026.
+
+| Tema | Escolha | Motivo |
+|---|---|---|
+| Formato | PWA monolítico | Um projeto só, sem loja de aplicativos |
+| IA | OpenAI | Já há crédito e bons resultados de uso |
+| Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
+| Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
+| Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
+| Quem acessa | Lista de e-mails em variável de ambiente | Evita que estranhos gastem o crédito da OpenAI |
+| E-mail | Resend | Conta e domínio já configurados |
+| Consulta de status | Só enquanto houver geração em andamento | Deixa o Neon suspender quando ninguém usa |
+| Design | Impeccable, com o visual "Mostruário de tecidos" | Escolhido por você entre três opções; detalhes no `DESIGN.md` |
+| Hospedagem | Cloud Run em `us-central1` | Padrão que você já usa no GCP |
+| Framework | TanStack Start, em vez de Next.js | App interativo, sem necessidade de SEO; 1.0 estável desde 13/10/2026 |
+| Acesso ao banco | Drizzle | Leve e com tipos em TypeScript |
+| Biblioteca de login | Better Auth dentro do app | Controle da lista de e-mails e envio pelo seu Resend |
+| Fila em produção | Cloud Tasks, em vez de pg-boss | O pg-boss consulta o banco sem parar e exige processo sempre ligado |
+| Região do Neon | Ohio (`aws-us-east-2`) | Tem storage e fica perto de `us-central1`; São Paulo ainda não tem storage |
+| Organização | Por ambiente, e não por conversa | Mais fácil de achar as imagens depois |
+
+O contra do TanStack Start é ser recente, com menos exemplos prontos.
+
+## 3. Como funciona
+
+### Geração de imagem
+
+1. O celular reduz a foto, converte para JPEG e remove os metadados, inclusive a localização da casa.
+2. A foto vai direto para o bucket privado, por uma URL assinada.
+3. O pedido é gravado em `geracoes` como `pendente`, e o servidor responde na hora.
+4. `enfileirar()` inicia o trabalho: no próprio processo em ambiente local, pelo Cloud Tasks em produção.
+5. O servidor marca `gerando`, chama a OpenAI, salva as imagens no bucket e marca `pronta` ou `erro`.
+6. A tela consulta o status a cada 2 segundos e para quando não há mais nada em andamento.
+
+Regras que evitam problemas:
+
+- **Sem cobrança dupla:** só um processo consegue passar um pedido de `pendente` para `gerando`, mesmo que a fila entregue duas vezes.
+- **Sem pedido preso:** depois de 5 minutos em `gerando`, o pedido vira `erro`, com botão para tentar de novo.
+- **Sem perda de qualidade em cascata:** cada ajuste envia a versão escolhida e também a foto original como referência.
+- **Fidelidade ao cômodo:** toda instrução pede para manter paredes, janelas, portas e proporções.
+
+### Login
+
+O servidor confere a lista de e-mails antes de enviar o código e em cada geração. Para um e-mail fora da lista, a tela mostra a mesma mensagem, sem revelar quem tem acesso. O código expira, tem limite de tentativas, e a sessão é longa.
+
+### Páginas
+
+| Rota | Acesso | Conteúdo |
+|---|---|---|
+| `/` | Pública | Hero com antes e depois arrastável, a ideia, link do portfólio |
+| `/contato` | Pública | Formulário que envia e-mail pelo Resend |
+| `/entrar` | Pública | E-mail e código |
+| `/app` | Restrita | Lista de ambientes; é onde o PWA instalado abre |
+| `/app/ambientes/:id` | Restrita | Fotos, versões, conversa e pedidos |
+| `/app/estilos` | Restrita | Estilos salvos |
+
+As páginas públicas não consultam o banco, para que visitas não acordem o Neon. O contato tem campo armadilha e limite de envios contra spam.
+
+### Dados
+
+| Tabela | Guarda |
+|---|---|
+| Tabelas do Better Auth | Usuários, sessões e códigos |
+| `ambientes` | Nome do cômodo e dono |
+| `imagens` | Original ou gerada, arquivo no bucket, favorita e a imagem que a originou |
+| `geracoes` | Pedido, imagem de base, estilo, status, erro, horários e custo estimado |
+| `mensagens` | Conversa do ambiente, com ligação opcional a uma geração |
+| `estilos` | Nome e descrição do estilo |
+
+Cada pessoa vê somente os próprios ambientes.
+
+## 4. Custos previstos
+
+| Item | Valor de referência |
+|---|---|
+| GPT-Image-2.6, qualidade média | US$ 0,034 a 0,043 por imagem, mais a foto enviada |
+| 300 imagens por mês | Cerca de US$ 10 a 13, mais as fotos enviadas |
+| Neon grátis | 5 GB de arquivos, 1 GB de banco e 5 GB de tráfego por mês |
+| Neon pago, se precisar | US$ 0,023 por GB de arquivos por mês |
+
+Cada pedido com 2 opções conta como 2 imagens. A quantidade e o limite mensal por pessoa ficam em variáveis de ambiente. O custo da conversa em texto será medido na Fase 4, e os do Cloud Run e do Resend, na Fase 6.
+
+## 5. Plano de desenvolvimento
+
+Cada fase termina com algo que funciona e pode ser testado.
+
+### Fase 1: base e login
+
+- Criar o projeto com TanStack Start, Bun, TypeScript e Tailwind
+- Instalar o Impeccable só neste projeto e revisar o hook que ele adiciona
+- Conectar uma branch de desenvolvimento do Neon e criar as tabelas de login
+- Implementar o login por código, com Resend e lista de e-mails
+- Criar o `.env.example` e garantir que o `.env` fique fora do Git
+
+**Pronta quando:** um e-mail autorizado entra com o código recebido, e um não autorizado não recebe nada.
+
+### Fase 2: ambientes e fotos
+
+- Definir a direção visual com o Impeccable, pensando em letras grandes e poucos botões
+- Criar, renomear e excluir ambientes
+- Tirar ou escolher foto, reduzir no celular e enviar para o bucket privado
+
+**Pronta quando:** uma foto tirada no celular aparece no ambiente certo, e outro usuário não consegue abri-la.
+
+### Fase 3: geração, ajustes e comparação
+
+- Testar com fotos reais as variantes do GPT-Image-2.6 e escolher modelo e qualidade
+- Implementar pedidos, status, tentativa de novo e limite mensal
+- Implementar ajustes, antes e depois, favoritos, download e compartilhamento
+
+**Pronta quando:** ela pede uma mudança, bloqueia o celular, volta e encontra o resultado.
+
+Ao fim desta fase, o app já resolve o problema principal. É o melhor momento para ela testar, antes de seguir.
+
+### Fase 4: conversa e estilos
+
+- Conversa por ambiente, com a IA vendo a foto
+- Transformar uma ideia da conversa em pedido de imagem
+- Salvar e aplicar estilos
+
+**Pronta quando:** ela pede ideias, escolhe uma e gera a imagem sem reescrever o pedido.
+
+### Fase 5: página pública e instalação
+
+- Página inicial, contato e link do portfólio, com o Impeccable
+- Manifesto, ícones e service worker mínimo
+- Revisão de acessibilidade, celular e computador
+
+**Pronta quando:** o visitante entende a ideia e consegue enviar um contato que chega ao seu e-mail.
+
+### Fase 6: homologação no GCP
+
+- Contêiner com Bun no Cloud Run, em `us-central1`
+- Conta de serviço, segredos e fila do Cloud Tasks
+- Cloud Build ligado ao GitHub pessoal, com CI/CD
+- Branch do Neon separada para homologação
+- Instalação do PWA testada no celular dela
+
+Esta fase será detalhada com as suas regras de conta de serviço e triggers.
+
+## 6. Riscos
+
+| Risco | O que fazer |
+|---|---|
+| A IA muda janelas, proporções ou móveis que deviam ficar | Instrução fixa, foto original como referência e teste na Fase 3 |
+| Gasto acima do esperado | Lista de e-mails, limite mensal no app e acompanhamento no painel da OpenAI |
+| TanStack Start recente | Fixar versões e manter regras de negócio fora do framework |
+| Instalação do PWA exige HTTPS | Em casa, testar pelo navegador do celular; validar a instalação na Fase 6 |
+| Fotos do interior da casa são privadas | Bucket privado, fotos servidas pelo app só com login e remoção da localização |
+
+## 7. O que preciso de você
+
+**Para validar as Fases 1 e 2**
+
+- [x] Aceitar ou mudar as propostas da seção 2
+- [ ] Criar o projeto no Neon, em Ohio, com um bucket privado chamado `fotos`
+- [ ] Preencher o `.env` a partir do `.env.example` e rodar `bun run db:migrar` e `bun run fotos:conferir`
+
+**Antes da Fase 3**
+
+- [ ] Chave da OpenAI no `.env`
+- [ ] De 5 a 10 fotos reais, com pedidos que ela faria
+- [ ] Limite mensal de imagens; sugiro 300 por pessoa
+
+**Antes da Fase 5**
+
+- [ ] Endereço do portfólio e e-mail que recebe os contatos
+- [ ] Imagens que podem aparecer na página pública, com o aceite dela se forem da casa
+
+**Antes da Fase 6**
+
+- [ ] Projeto do GCP e suas regras de conta de serviço, triggers e CI/CD
+
+O celular dela é Android, então os testes começam pelo Chrome do Android.
+
+## 8. Fontes
+
+- [Neon: planos](https://neon.com/docs/introduction/plans.md), [regiões do storage](https://neon.com/docs/storage/overview) e [compatibilidade com S3](https://neon.com/docs/storage/s3-compatibility)
+- [TanStack Start 1.0](https://tanstack.com/blog/tanstack-start-1-0) e [hospedagem com Bun](https://tanstack.com/start/latest/docs/framework/react/guide/hosting)
+- [OpenAI: geração e custo de imagens](https://developers.openai.com/api/docs/guides/image-generation.md)
+- [Relato sobre pg-boss e suspensão do Neon](https://dev.to/twio_ai/from-pg-boss-to-cloud-tasks-fixing-queue-bursts-and-db-connection-failures-on-serverless-ii5)
+- [Impeccable](https://github.com/pbakaus/impeccable)
+
+Preços e limites consultados em 29/12/2026.
