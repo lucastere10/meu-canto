@@ -145,7 +145,7 @@ function PaginaDoAmbiente() {
 									{(foto.emAndamento || foto.versoes > 0) && (
 										<span className="block font-semibold text-linha">
 											{foto.emAndamento
-												? "Criando opções..."
+												? "Criando imagem..."
 												: contarVersoes(foto.versoes)}
 										</span>
 									)}

@@ -47,20 +47,23 @@ export type Tempos = { limite: number; pausa: number };
 export async function chamarOpenAI(
 	acesso: Acesso,
 	caminho: string,
-	corpo: { model: string } & Record<string, unknown>,
+	corpo: FormData | ({ model: string } & Record<string, unknown>),
 	{ limite, pausa }: Tempos,
 ): Promise<unknown> {
-	const conteudo = JSON.stringify(corpo);
+	const ehFormulario = corpo instanceof FormData;
+	const conteudo = ehFormulario ? corpo : JSON.stringify(corpo);
+	const modelo = ehFormulario ? String(corpo.get("model")) : corpo.model;
 	const sinal = AbortSignal.timeout(limite);
 
 	const tentar = () =>
-		medir("openai", corpo.model, async () => {
+		medir("openai", modelo, async () => {
 			try {
 				const resposta = await fetch(`${acesso.OPENAI_BASE_URL}${caminho}`, {
 					method: "POST",
 					headers: {
 						authorization: `Bearer ${acesso.OPENAI_API_KEY}`,
-						"content-type": "application/json",
+						// No formulário, o próprio fetch preenche o tipo do conteúdo.
+						...(!ehFormulario && { "content-type": "application/json" }),
 					},
 					body: conteudo,
 					signal: sinal,

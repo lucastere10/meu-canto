@@ -35,7 +35,7 @@ function PaginaDoEstilo() {
 	}
 
 	return (
-		<Tela estreita topo={<Voltar to="/app/estilos">Seus estilos</Voltar>}>
+		<Tela estreita topo={<Voltar to="/app/estilos">Estilos</Voltar>}>
 			<h1 className="mt-3 mb-4 text-[2.125rem]">Mudar estilo</h1>
 			<FormularioDeEstilo
 				inicial={estilo}

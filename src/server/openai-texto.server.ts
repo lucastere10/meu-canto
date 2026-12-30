@@ -48,8 +48,9 @@ const REGRAS_DA_CONVERSA = [
 	"Olhe a foto antes de responder e fale do que aparece nela. Se algo não dá para ver, diga isso em vez de supor.",
 	"Aproveite o que já existe no cômodo. Prefira mudanças simples, como cor, luz, tecido, planta e disposição dos móveis. Só lembre de consultar um profissional se a ideia derrubar ou abrir parede, ou mexer em elétrica, gás ou encanamento. Pintar e decorar não precisam disso.",
 	"Não invente preços, marcas ou lojas. Se a conversa sair do assunto casa, responda com gentileza em uma frase e volte ao cômodo.",
-	"Sempre que a pessoa quiser mudar algo ou pedir sugestões, traga em ideias de 2 a 3 mudanças que dá para ver na foto do cômodo. Deixe vazio só quando não houver nada a mudar. As ideias aparecem em cartões logo abaixo da resposta, então não as repita no texto.",
-	"O título de cada ideia tem de 2 a 5 palavras. O pedido é uma instrução completa, em uma ou duas frases, para editar a foto: diga o que muda, onde e com quais cores e materiais. Quem lê o pedido não vê esta conversa nem as outras ideias, então cada uma precisa funcionar sozinha.",
+	"Sempre que a pessoa quiser mudar algo ou pedir sugestões, traga em ideias de 3 a 5 mudanças que dá para ver na foto do cômodo. Deixe vazio só quando não houver nada a mudar. As ideias aparecem em cartões logo abaixo da resposta, então não as repita no texto.",
+	"A pessoa marca quantas ideias quiser e vê todas juntas em uma imagem só. Por isso elas formam um conjunto: combinam em cores e clima, e cada uma mexe em uma parte diferente do cômodo. Nunca traga duas alternativas para a mesma parte, como duas cores para as paredes. Se houver mais de um caminho, escolha o melhor para as ideias e comente o outro na resposta.",
+	"O título de cada ideia tem de 2 a 5 palavras. O pedido é uma instrução completa, em uma frase curta, para editar a foto: diga o que muda, onde e com quais cores e materiais. Quem lê o pedido não vê esta conversa nem as outras ideias, então cada uma também precisa funcionar sozinha.",
 ].join("\n");
 
 const REGRAS_DO_ESTILO = [
@@ -72,7 +73,7 @@ const FORMATO_DA_CONVERSA = objeto({
 	resposta: texto,
 	ideias: {
 		type: "array",
-		maxItems: 3,
+		maxItems: 5,
 		items: objeto({ titulo: texto, pedido: texto }),
 	},
 });

@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 6, 29/12/2026. Fases 1 a 4 programadas. As Fases 1 a 3 foram usadas de verdade; na Fase 4, falta o teste no celular.
+Versão 7, 30/12/2026. Fases 1 a 4 programadas, com os ajustes pedidos depois do primeiro uso da Fase 4.
 
 ## 1. O projeto
 
@@ -14,20 +14,20 @@ Versão 6, 29/12/2026. Fases 1 a 4 programadas. As Fases 1 a 3 foram usadas de v
 
 - Entrar com e-mail e código de 6 dígitos, só para e-mails autorizados
 - Criar ambientes (Sala, Quarto, Varanda) e guardar fotos neles
-- Gerar opções a partir de uma foto e de um pedido em texto
-- Pedir ajustes em cima de uma opção gerada
+- Gerar uma imagem a partir de uma foto e de um pedido, escrito ou falado
+- Pedir ajustes em cima de uma imagem gerada
 - Comparar antes e depois, favoritar, baixar e compartilhar
 - Conversar com a IA para pedir ideias, dentro de cada ambiente
-- Salvar estilos preferidos para reutilizar
+- Usar estilos prontos e salvar os preferidos para reutilizar
 - Página pública com a ideia do projeto, link do portfólio e contato
 
 ### O que fica de fora por enquanto
 
-Uso sem internet, lojas de aplicativos, cadastro aberto ao público, pagamentos, notificações e um segundo provedor de IA. O ditado do teclado do celular já cobre o pedido por voz.
+Uso sem internet, lojas de aplicativos, cadastro aberto ao público, pagamentos, notificações e um segundo provedor de IA.
 
 ## 2. Decisões
 
-Todas foram aprovadas em 29/12/2026.
+Aprovadas em 29/12/2026, com ajustes em 30/12/2026.
 
 | Tema | Escolha | Motivo |
 |---|---|---|
@@ -35,6 +35,10 @@ Todas foram aprovadas em 29/12/2026.
 | IA | OpenAI | Já há crédito e bons resultados de uso |
 | Modelo de imagem | `gpt-image-2.6-flare`, qualidade média | Melhor resultado em 3 fotos reais; levou de 8 a 11 s, contra 18 a 20 s do sunburst |
 | Modelo da conversa | `gpt-6.1-terra` | Nas 3 fotos reais, sempre trouxe ideias prontas para virar imagem; o `gpt-6-luna`, mais barato, falhou em 2 de 3 |
+| Imagens por pedido | Uma | Duas ficaram estranhas no uso; `OPCOES_POR_PEDIDO` permite voltar atrás |
+| Antes e depois | Botão que alterna as fotos | No celular, o controle deslizante não ficou bom |
+| Ideias da conversa | De 3 a 5, para marcar várias | Ela monta o conjunto e vê tudo na mesma imagem |
+| Fala para texto | `gpt-transcribe` | É o modelo atual da OpenAI; os anteriores saem do ar em 26/02/2027 |
 | Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
 | Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
 | Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
@@ -75,10 +79,19 @@ Regras que evitam problemas:
 ### Conversa e estilos
 
 - A IA vê a foto escolhida, relê as 10 últimas perguntas do ambiente e conhece os estilos salvos.
-- Cada ideia já vem com o pedido pronto. "Ver como fica" cria as imagens sem reescrever nada.
+- As ideias formam um conjunto: combinam entre si, e cada uma mexe em uma parte do cômodo. Ela marca as que quiser, e "Ver como fica" cria uma imagem com todas.
+- O pedido completo vai para a IA; nas telas aparece só o resumo, com os títulos das ideias.
+- Quatro estilos já vêm prontos: Aconchegante, Industrial, Claro e leve e Natural. Ao personalizar um deles, o dela aparece no lugar.
 - A pergunta é gravada antes da resposta: se o celular desconectar, a resposta aparece na volta.
 - Um estilo pode nascer de uma versão de que ela gostou, com nome e descrição sugeridos pela IA.
 - O pedido guarda uma cópia do estilo usado, para não mudar se ele for editado ou excluído.
+
+### Ditado
+
+- Funciona ao pedir uma mudança, ao descrever um estilo e na conversa. A fala vira texto no campo, para ela conferir antes de enviar.
+- Cada ditado tem até 1 minuto. Se a internet cair, a fala fica guardada na tela para tentar de novo.
+- Silêncio é percebido no próprio celular e não gera custo.
+- O áudio passa pelo servidor e não é guardado. A OpenAI também não o guarda nem usa para treino.
 
 ### Login
 
@@ -88,7 +101,7 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 
 | Rota | Acesso | Conteúdo |
 |---|---|---|
-| `/` | Pública | Hero com antes e depois arrastável, a ideia, link do portfólio |
+| `/` | Pública | Hero com antes e depois, a ideia, link do portfólio |
 | `/contato` | Pública | Formulário que envia e-mail pelo Resend |
 | `/entrar` | Pública | E-mail e código |
 | `/app` | Restrita | Lista de ambientes; é onde o PWA instalado abre |
@@ -96,7 +109,7 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 | `/app/ambientes/:id/fotos/:foto` | Restrita | Pedidos e versões de uma foto |
 | `/app/ambientes/:id/versoes/:versao` | Restrita | Antes e depois, ajuste, favoritar, baixar e compartilhar |
 | `/app/ambientes/:id/conversa` | Restrita | Ideias para o ambiente, com a IA vendo a foto |
-| `/app/estilos` | Restrita | Estilos salvos |
+| `/app/estilos` | Restrita | Estilos prontos e salvos |
 
 Todo pedido ao servidor é registrado, e o celular relata o que falhou antes de chegar a ele. O formato está no `README.md`.
 
@@ -109,8 +122,8 @@ As páginas públicas não consultam o banco, para que visitas não acordem o Ne
 | Tabelas do Better Auth | Usuários, sessões e códigos |
 | `ambientes` | Nome do cômodo e dono |
 | `imagens` | Original ou gerada, arquivo no bucket, favorita e a imagem que a originou |
-| `geracoes` | Pedido, imagem de base, estilo, status, erro, horários e custo estimado |
-| `consumo_mensal` | Imagens criadas e mensagens trocadas por pessoa em cada mês |
+| `geracoes` | Pedido, resumo, imagem de base, estilo, status, erro, horários e custo estimado |
+| `consumo_mensal` | Imagens, mensagens e ditados de cada pessoa por mês |
 | `mensagens` | Pergunta, resposta e ideias, ligadas ao ambiente e à foto vista |
 | `estilos` | Nome e descrição do estilo |
 
@@ -124,10 +137,12 @@ Cada pessoa vê somente os próprios ambientes.
 | 300 imagens por mês | Até cerca de US$ 16 |
 | Conversa com o `gpt-6.1-terra` | Cerca de US$ 0,002 por mensagem (medido) |
 | 500 mensagens por mês | Cerca de US$ 1 |
+| Ditado com o `gpt-transcribe` | US$ 0,0045 por minuto |
+| 500 ditados por mês | Até US$ 2,25, se todos durarem 1 minuto |
 | Neon grátis | 5 GB de arquivos, 1 GB de banco e 5 GB de tráfego por mês |
 | Neon pago, se precisar | US$ 0,023 por GB de arquivos por mês |
 
-Cada pedido com 2 opções conta como 2 imagens. A quantidade e o limite mensal por pessoa ficam em variáveis de ambiente. Os custos do Cloud Run e do Resend serão medidos na Fase 6.
+Cada pedido cria 1 imagem. Os limites mensais por pessoa ficam em variáveis de ambiente. Os custos do Cloud Run e do Resend serão medidos na Fase 6.
 
 ## 5. Plano de desenvolvimento
 
@@ -165,7 +180,9 @@ Ao fim desta fase, o app já resolve o problema principal. É o melhor momento p
 
 - Conversa por ambiente, com a IA vendo a foto
 - Transformar uma ideia da conversa em pedido de imagem
-- Salvar e aplicar estilos
+- Salvar e aplicar estilos, com quatro já prontos
+- Marcar várias ideias e ver todas em uma imagem
+- Ditar em vez de escrever
 
 **Pronta quando:** ela pede ideias, escolhe uma e gera a imagem sem reescrever o pedido.
 
@@ -197,7 +214,7 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 | A IA muda janelas, proporções ou móveis que deviam ficar | Instrução fixa, foto original como referência e teste na Fase 3 |
 | Gasto acima do esperado | Lista de e-mails, limite mensal no app e acompanhamento no painel da OpenAI |
 | TanStack Start recente | Fixar versões e manter regras de negócio fora do framework |
-| Instalação do PWA exige HTTPS | Em casa, testar pelo navegador do celular; validar a instalação na Fase 6 |
+| Instalação do PWA e microfone exigem HTTPS | Em casa, liberar o endereço no Chrome do celular, como explica o `README.md`; validar na Fase 6 |
 | Fotos do interior da casa são privadas | Bucket privado, fotos servidas pelo app só com login e remoção da localização |
 
 ## 7. O que preciso de você
@@ -214,6 +231,11 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 - [x] Fotos reais em `fotos-de-teste/` e `bun run imagens:comparar` (feito com 3 fotos)
 - [ ] Limite mensal de imagens; sugiro 300 por pessoa
 
+**Para validar a Fase 4**
+
+- [ ] `bun run db:migrar`, que cria as colunas do ditado e do resumo
+- [ ] Teste no celular, com o microfone liberado
+
 **Antes da Fase 5**
 
 - [ ] Endereço do portfólio e e-mail que recebe os contatos
@@ -229,8 +251,8 @@ O celular dela é Android, então os testes começam pelo Chrome do Android.
 
 - [Neon: planos](https://neon.com/docs/introduction/plans.md), [regiões do storage](https://neon.com/docs/storage/overview) e [compatibilidade com S3](https://neon.com/docs/storage/s3-compatibility)
 - [TanStack Start 1.0](https://tanstack.com/blog/tanstack-start-1-0) e [hospedagem com Bun](https://tanstack.com/start/latest/docs/framework/react/guide/hosting)
-- [OpenAI: geração e custo de imagens](https://developers.openai.com/api/docs/guides/image-generation.md)
+- [OpenAI: geração e custo de imagens](https://developers.openai.com/api/docs/guides/image-generation.md), [fala para texto](https://developers.openai.com/api/docs/guides/speech-to-text.md), [preços](https://developers.openai.com/api/docs/pricing.md) e [uso dos dados](https://developers.openai.com/api/docs/guides/your-data.md)
 - [Relato sobre pg-boss e suspensão do Neon](https://dev.to/twio_ai/from-pg-boss-to-cloud-tasks-fixing-queue-bursts-and-db-connection-failures-on-serverless-ii5)
 - [Impeccable](https://github.com/pbakaus/impeccable)
 
-Preços e limites consultados em 29/12/2026.
+Preços e limites consultados em 29 e 30/12/2026.

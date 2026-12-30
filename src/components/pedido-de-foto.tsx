@@ -45,11 +45,11 @@ export function PedidoDeFoto({
 				<>
 					<FaixaEmTrabalho
 						padrao={foto.ambiente.padrao}
-						rotulo="Criando as opções"
+						rotulo="Criando a imagem"
 					/>
 					<p className="px-3.5 py-3">
-						Criando as opções. Costuma levar menos de um minuto. Pode sair
-						daqui: elas ficam guardadas.
+						Criando a imagem. Costuma levar menos de um minuto. Pode sair daqui:
+						ela fica guardada.
 					</p>
 				</>
 			)}
@@ -69,7 +69,7 @@ export function PedidoDeFoto({
 							>
 								<img
 									src={enderecoDaFoto(versao.id, "miniatura")}
-									alt={`Opção ${posicao + 1}${versao.favorita ? ", favorita" : ""}`}
+									alt={`Versão ${posicao + 1}${versao.favorita ? ", favorita" : ""}`}
 									width={versao.largura}
 									height={versao.altura}
 									loading="lazy"

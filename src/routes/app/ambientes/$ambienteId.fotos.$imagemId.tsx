@@ -74,8 +74,7 @@ function PaginaDaFoto() {
 					<PedirMudanca
 						baseId={foto.id}
 						rotulo="O que você quer mudar aqui?"
-						acao="Criar opções"
-						comSugestoes
+						acao="Criar imagem"
 						aoPedir={() => setPedidosFeitos((total) => total + 1)}
 					/>
 					<Link

@@ -14,9 +14,12 @@ import {
 import { lerLimites } from "../server/limites.server";
 import { lerConfigDeImagem } from "../server/openai.server";
 import { registrar } from "../server/registro.server";
+import { IDS_PRONTOS } from "./estilos-prontos";
 import { exigirUsuario } from "./sessao";
 
 export const TAMANHO_DO_PEDIDO = 1000;
+// Várias ideias da conversa em um pedido só passam do que se escreve à mão.
+const TAMANHO_COM_IDEIAS = 3000;
 
 // Sem a chave da OpenAI, avisa antes de gravar um pedido que não vai andar.
 function podeGerar() {
@@ -35,8 +38,9 @@ export const pedirGeracaoFn = createServerFn({ method: "POST" })
 		z
 			.object({
 				baseId: z.uuid(),
-				pedido: z.string().trim().max(TAMANHO_DO_PEDIDO),
-				estiloId: z.uuid().optional(),
+				pedido: z.string().trim().max(TAMANHO_COM_IDEIAS),
+				resumo: z.string().trim().min(1).max(500).optional(),
+				estiloId: z.union([z.uuid(), z.enum(IDS_PRONTOS)]).optional(),
 			})
 			.refine(({ pedido, estiloId }) => pedido || estiloId),
 	)

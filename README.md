@@ -13,6 +13,16 @@ O escopo, as decisões e as fases estão em [docs/planejamento.md](docs/planejam
 
 Sem `RESEND_API_KEY`, o código de acesso aparece no terminal em vez de ir por e-mail.
 
+### Testar o microfone no celular
+
+O navegador só libera o microfone em `https` ou `localhost`, e em casa o celular abre o app por `http://IP:3000`. Para testar no Chrome do Android:
+
+1. Abra `chrome://flags/#unsafely-treat-insecure-origin-as-secure`
+2. Escreva o endereço do app, como `http://192.168.0.10:3000`, e escolha Enabled
+3. Reinicie o Chrome pelo botão que aparece embaixo
+
+Faça isso só em aparelhos de teste. Em produção, com `https`, não é preciso.
+
 ## Comandos
 
 | Comando | O que faz |
@@ -41,6 +51,8 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `pedido`: o mesmo em todas as linhas de um pedido.
 - `sessao`: a mesma visita, tanto no servidor quanto no celular.
 - `perguntarFn` e `descreverEstiloFn`: a conversa e os estilos, com `tokens` de entrada e saída e `custo_usd`. O texto das perguntas nunca é registrado.
+- `ditarFn`: a fala que virou texto, com `segundos` e `custo_usd`. Nem o áudio nem o texto são guardados ou registrados.
+- `celular ditado.falhou`: o microfone não abriu. A `etapa` diz se foi negado, se não existe ou se faltou `https`.
 - `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
 

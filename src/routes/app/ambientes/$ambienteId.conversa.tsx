@@ -9,6 +9,12 @@ import {
 	estiloLink,
 	estiloOpcao,
 } from "../../../components/botao";
+import {
+	AvisosDoDitado,
+	PainelDoDitado,
+	useDitado,
+} from "../../../components/ditado";
+import { IconeMarcado, IconeMicrofone } from "../../../components/icones";
 import { FaixaEmTrabalho } from "../../../components/tecido";
 import { Tela, Voltar } from "../../../components/tela";
 import {
@@ -17,6 +23,7 @@ import {
 	repetirPerguntaFn,
 	TAMANHO_DA_PERGUNTA,
 } from "../../../lib/conversa";
+import { juntarFala } from "../../../lib/ditado";
 import { pedirGeracaoFn } from "../../../lib/geracoes";
 import {
 	enderecoDaFoto,
@@ -60,6 +67,9 @@ function Conversa() {
 		total: number;
 	}>();
 	const [erro, setErro] = useState("");
+	const ditado = useDitado((fala) =>
+		setTexto((atual) => juntarFala(atual, fala, TAMANHO_DA_PERGUNTA)),
+	);
 	const fim = useRef<HTMLLIElement>(null);
 	const ocupado =
 		enviando !== undefined ||
@@ -133,21 +143,48 @@ function Conversa() {
 					<p role="alert" className="pb-2 text-aviso empty:hidden">
 						{erro}
 					</p>
-					<div className="flex items-end gap-3">
-						<textarea
-							aria-label="Sua pergunta"
-							placeholder="Escreva aqui"
-							value={texto}
-							onChange={(evento) => setTexto(evento.target.value)}
-							maxLength={TAMANHO_DA_PERGUNTA}
-							rows={1}
-							autoCapitalize="sentences"
-							className={`${estiloCampo} field-sizing-content max-h-40 min-w-0 flex-1 resize-none py-3.5 leading-normal`}
-						/>
-						<Botao type="submit" disabled={ocupado || !texto.trim()}>
-							Enviar
-						</Botao>
-					</div>
+					<AvisosDoDitado
+						ditado={ditado}
+						temTexto={Boolean(texto.trim())}
+						className="pb-2"
+					/>
+					{ditado.ativo ? (
+						<PainelDoDitado ditado={ditado} padrao={ambiente.padrao} />
+					) : (
+						<div className="flex items-end gap-3">
+							<textarea
+								aria-label="Sua pergunta"
+								placeholder="Escreva ou fale"
+								value={texto}
+								onChange={(evento) => setTexto(evento.target.value)}
+								maxLength={TAMANHO_DA_PERGUNTA}
+								rows={1}
+								autoCapitalize="sentences"
+								className={`${estiloCampo} field-sizing-content max-h-40 min-w-0 flex-1 resize-none py-3.5 leading-normal`}
+							/>
+							{/* Um botão só: falar com o campo vazio, enviar com ele escrito. */}
+							{texto.trim() ? (
+								<Botao
+									key="enviar"
+									ref={ditado.foco}
+									type="submit"
+									disabled={ocupado}
+								>
+									Enviar
+								</Botao>
+							) : (
+								<Botao
+									key="falar"
+									ref={ditado.foco}
+									disabled={ocupado}
+									onClick={ditado.comecar}
+								>
+									<IconeMicrofone />
+									Falar
+								</Botao>
+							)}
+						</div>
+					)}
 				</form>
 			}
 		>
@@ -254,17 +291,11 @@ function Resposta({
 		<>
 			<p className="text-xl whitespace-pre-line">{mensagem.resposta}</p>
 			{mensagem.ideias.length > 0 && (
-				<ul className="flex flex-col gap-3.5">
-					{mensagem.ideias.map((ideia) => (
-						<li key={ideia.titulo}>
-							<CartaoDeIdeia
-								ideia={ideia}
-								ambienteId={ambiente.id}
-								fotoId={mensagem.fotoId ?? fotoAtualId}
-							/>
-						</li>
-					))}
-				</ul>
+				<EscolherIdeias
+					ideias={mensagem.ideias}
+					ambienteId={ambiente.id}
+					fotoId={mensagem.fotoId ?? fotoAtualId}
+				/>
 			)}
 		</>
 	);
@@ -287,27 +318,46 @@ function Pensando({ padrao }: { padrao: number }) {
 	);
 }
 
-function CartaoDeIdeia({
-	ideia,
+function EscolherIdeias({
+	ideias,
 	ambienteId,
 	fotoId,
 }: {
-	ideia: { titulo: string; pedido: string };
+	ideias: { titulo: string; pedido: string }[];
 	ambienteId: string;
 	fotoId: string;
 }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const pedir = useServerFn(pedirGeracaoFn);
+	const [marcadas, setMarcadas] = useState<ReadonlySet<number>>(new Set());
 	const [ocupado, setOcupado] = useState(false);
 	const [erro, setErro] = useState("");
 
+	function alternar(posicao: number) {
+		setErro("");
+		setMarcadas((atuais) => {
+			const novas = new Set(atuais);
+			if (!novas.delete(posicao)) novas.add(posicao);
+			return novas;
+		});
+	}
+
 	async function verComoFica() {
+		const escolhidas = ideias.filter((_, posicao) => marcadas.has(posicao));
+		if (escolhidas.length === 0) {
+			setErro("Marque pelo menos uma ideia.");
+			return;
+		}
 		setOcupado(true);
 		setErro("");
 		try {
 			const resultado = await pedir({
-				data: { baseId: fotoId, pedido: ideia.pedido },
+				data: {
+					baseId: fotoId,
+					pedido: escolhidas.map(({ pedido }) => pedido).join("\n"),
+					resumo: escolhidas.map(({ titulo }) => titulo).join(" + "),
+				},
 			});
 			if (!resultado.ok) {
 				setErro(MENSAGEM_DE_RECUSA[resultado.motivo]);
@@ -328,16 +378,41 @@ function CartaoDeIdeia({
 	}
 
 	return (
-		<article className="flex flex-col gap-3 rounded-canto bg-feltro p-3.5">
-			<h2 className="text-[1.625rem]">{ideia.titulo}</h2>
-			<p>{ideia.pedido}</p>
-			<Botao estilo="secundario" disabled={ocupado} onClick={verComoFica}>
-				{ocupado ? "Enviando o pedido..." : "Ver como fica"}
-			</Botao>
+		<fieldset className="flex flex-col gap-2.5">
+			<legend className="mb-2.5 text-linha-suave">
+				Marque as que quiser e veja todas juntas na foto
+			</legend>
+			{ideias.map(({ titulo, pedido }, posicao) => (
+				<label
+					key={titulo}
+					className="flex cursor-pointer items-start gap-3 rounded-canto bg-feltro p-3.5 not-has-checked:hover:bg-feltro-claro has-checked:bg-linha has-checked:text-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-mostarda"
+				>
+					<input
+						type="checkbox"
+						className="sr-only"
+						checked={marcadas.has(posicao)}
+						disabled={ocupado}
+						onChange={() => alternar(posicao)}
+					/>
+					<IconeMarcado marcado={marcadas.has(posicao)} />
+					<span className="min-w-0 break-words">
+						<span className="block text-xl font-semibold">{titulo}</span>
+						{pedido}
+					</span>
+				</label>
+			))}
 			<p role="alert" className="text-aviso empty:hidden">
 				{erro}
 			</p>
-		</article>
+			<Botao
+				estilo="secundario"
+				disabled={ocupado}
+				onClick={verComoFica}
+				className="mt-1"
+			>
+				{ocupado ? "Enviando o pedido..." : "Ver como fica"}
+			</Botao>
+		</fieldset>
 	);
 }
 

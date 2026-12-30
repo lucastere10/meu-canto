@@ -12,6 +12,7 @@ export const EVENTOS = [
 	"chamada.nao_saiu",
 	"envio.concluido",
 	"envio.falhou",
+	"ditado.falhou",
 	"imagem.nao_carregou",
 	"tela.quebrou",
 	"erro.inesperado",

@@ -40,6 +40,16 @@ function responderTexto(corpo: CorpoDeTexto) {
 							pedido:
 								"Coloque uma planta alta em vaso de barro no chão, ao lado da janela.",
 						},
+						{
+							titulo: "Parede verde-clara",
+							pedido:
+								"Pinte a parede atrás do sofá de verde-claro com acabamento fosco.",
+						},
+						{
+							titulo: "Luz quente",
+							pedido:
+								"Coloque um abajur de tecido cru com luz amarela na mesa ao lado do sofá.",
+						},
 					],
 				};
 	return Response.json({
@@ -61,15 +71,23 @@ function responderTexto(corpo: CorpoDeTexto) {
 export function criarOpenAIFalsa(porta = 0) {
 	const pedidos: Corpo[] = [];
 	const conversas: CorpoDeTexto[] = [];
-	const situacao = { demora: 0, falhas: [] as Resposta[] };
+	const ditados: FormData[] = [];
+	const situacao = {
+		demora: 0,
+		falhas: [] as Resposta[],
+		fala: "Quero uma parede verde-clara e um tapete bege.",
+	};
 
 	const servidor = Bun.serve({
 		port: porta,
 		idleTimeout: 60,
 		async fetch(request) {
-			const ehTexto = new URL(request.url).pathname.endsWith("/responses");
-			const recebido = await request.json();
-			if (ehTexto) conversas.push(recebido);
+			const { pathname } = new URL(request.url);
+			const ehTexto = pathname.endsWith("/responses");
+			const ehFala = pathname.endsWith("/audio/transcriptions");
+			const recebido = ehFala ? null : await request.json();
+			if (ehFala) ditados.push(await request.formData());
+			else if (ehTexto) conversas.push(recebido);
 			else pedidos.push(recebido);
 			await Bun.sleep(situacao.demora);
 
@@ -83,6 +101,13 @@ export function criarOpenAIFalsa(porta = 0) {
 			}
 
 			if (ehTexto) return responderTexto(recebido);
+			if (ehFala) {
+				return Response.json({
+					text: situacao.fala,
+					languages: [{ code: "pt" }],
+					usage: { type: "duration", seconds: 4 },
+				});
+			}
 
 			const corpo = recebido as Corpo;
 			const [largura, altura] = corpo.size.split("x").map(Number);
@@ -112,6 +137,7 @@ export function criarOpenAIFalsa(porta = 0) {
 	return {
 		pedidos,
 		conversas,
+		ditados,
 		situacao,
 		encerrar: () => servidor.stop(true),
 		config: {

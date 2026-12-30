@@ -2,7 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Banco } from "./ambientes.server";
 import { consumoMensal } from "./db/esquema.server";
 
-type Tipo = "imagens" | "mensagens";
+type Tipo = "imagens" | "mensagens" | "ditados";
 
 const formatoDoMes = new Intl.DateTimeFormat("en-CA", {
 	year: "numeric",

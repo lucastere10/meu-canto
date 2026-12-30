@@ -7,16 +7,22 @@ import { FormularioDeEstilo } from "../../../components/formulario-de-estilo";
 import { FaixaEmTrabalho } from "../../../components/tecido";
 import { Tela, Voltar } from "../../../components/tela";
 import { criarEstiloFn, descreverEstiloFn } from "../../../lib/estilos";
+import { acharPronto, IDS_PRONTOS } from "../../../lib/estilos-prontos";
 import { enderecoDaFoto } from "../../../lib/texto";
 
 export const Route = createFileRoute("/app/estilos/novo")({
-	validateSearch: z.object({ versao: z.uuid().optional().catch(undefined) }),
+	validateSearch: z.object({
+		// De onde o estilo parte: uma versão de que a pessoa gostou ou um pronto.
+		versao: z.uuid().optional().catch(undefined),
+		pronto: z.enum(IDS_PRONTOS).optional().catch(undefined),
+	}),
 	head: () => ({ meta: [{ title: "Novo estilo | Meu Canto" }] }),
 	component: NovoEstilo,
 });
 
 function NovoEstilo() {
-	const { versao } = Route.useSearch();
+	const { versao, pronto: prontoId } = Route.useSearch();
+	const pronto = acharPronto(prontoId);
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const criar = useServerFn(criarEstiloFn);
@@ -38,7 +44,7 @@ function NovoEstilo() {
 	}, [versao, descrever]);
 
 	return (
-		<Tela estreita topo={<Voltar to="/app/estilos">Seus estilos</Voltar>}>
+		<Tela estreita topo={<Voltar to="/app/estilos">Estilos</Voltar>}>
 			<h1 className="mt-3 mb-4 text-[2.125rem]">Novo estilo</h1>
 			{versao && (
 				<div className="mb-6 overflow-hidden rounded-canto bg-feltro">
@@ -59,9 +65,15 @@ function NovoEstilo() {
 					</output>
 				</div>
 			)}
+			{pronto && (
+				<p className="mb-6 text-xl">
+					Mude o que quiser e salve. O seu passa a aparecer no lugar do que já
+					vem pronto.
+				</p>
+			)}
 			{!olhando && (
 				<FormularioDeEstilo
-					inicial={sugestao ?? undefined}
+					inicial={sugestao ?? pronto}
 					acao="Salvar estilo"
 					aoEnviar={async (dados) => {
 						await criar({ data: dados });

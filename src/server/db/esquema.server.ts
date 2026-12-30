@@ -148,6 +148,8 @@ export const geracoes = pgTable(
 			onDelete: "set null",
 		}),
 		pedido: text("pedido").notNull(),
+		// O que as telas mostram quando o pedido junta várias ideias da conversa.
+		resumo: text("resumo"),
 		status: text("status", {
 			enum: ["pendente", "gerando", "pronta", "erro"],
 		})
@@ -179,6 +181,7 @@ export const consumoMensal = pgTable(
 		mes: text("mes").notNull(),
 		imagens: integer("imagens").notNull().default(0),
 		mensagens: integer("mensagens").notNull().default(0),
+		ditados: integer("ditados").notNull().default(0),
 	},
 	(tabela) => [primaryKey({ columns: [tabela.usuarioId, tabela.mes] })],
 );

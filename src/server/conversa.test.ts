@@ -93,22 +93,37 @@ async function consumo() {
 }
 
 describe("conversa", () => {
-	test("a resposta traz ideias que viram pedido sem reescrever", async () => {
+	test("as ideias marcadas viram uma imagem só, e as outras ficam de fora", async () => {
 		await perguntar("Como deixar mais aconchegante?");
 		const [mensagem] = await mensagens();
 		expect(mensagem.status).toBe("pronta");
-		expect(mensagem.ideias).toHaveLength(2);
+		expect(mensagem.ideias).toHaveLength(4);
 
-		const [ideia] = mensagem.ideias;
+		const [tapete, plantas, parede] = mensagem.ideias;
 		const pedido = await pedirGeracao(
 			banco,
 			MAE,
-			{ baseId: fotoId, pedido: ideia.pedido },
+			{
+				baseId: fotoId,
+				pedido: `${tapete.pedido}\n${parede.pedido}`,
+				resumo: `${tapete.titulo} + ${parede.titulo}`,
+			},
 			{ opcoes: 1, mensal: 10 },
 		);
 		if (!pedido.ok) throw new Error(pedido.motivo);
 		await executarGeracao(banco, armazenamento, gerar, pedido.geracaoId);
-		expect(openai.pedidos[0].prompt).toContain(ideia.pedido);
+		expect(openai.pedidos).toHaveLength(1);
+		const [{ prompt, n }] = openai.pedidos;
+		expect(n).toBe(1);
+		expect(prompt).toContain(tapete.pedido);
+		expect(prompt).toContain(parede.pedido);
+		expect(prompt).not.toContain(plantas.pedido);
+
+		// Nas telas aparecem só os títulos, mais curtos.
+		const foto = await obterFoto(banco, MAE, fotoId);
+		expect(foto?.geracoes[0].pedido).toBe(
+			"Tapete e manta + Parede verde-clara",
+		);
 	});
 
 	test("a IA vê a foto, lembra o que foi dito e conhece os estilos", async () => {
@@ -212,6 +227,20 @@ describe("estilos", () => {
 			estilo: "Praia",
 			status: "pronta",
 		});
+	});
+
+	test("o estilo pronto vale para todos, sem precisar salvar", async () => {
+		const pedido = await pedirGeracao(
+			banco,
+			MAE,
+			{ baseId: fotoId, pedido: "", estiloId: "industrial" },
+			LIMITES,
+		);
+		if (!pedido.ok) throw new Error(pedido.motivo);
+		await executarGeracao(banco, armazenamento, gerar, pedido.geracaoId);
+		expect(openai.pedidos[0].prompt).toContain("metal preto fosco");
+		const foto = await obterFoto(banco, MAE, fotoId);
+		expect(foto?.geracoes[0].estilo).toBe("Industrial");
 	});
 
 	test("cada pessoa só vê, usa e muda os próprios estilos", async () => {

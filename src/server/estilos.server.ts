@@ -1,4 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
+import { acharPronto } from "../lib/estilos-prontos";
 import type { Banco } from "./ambientes.server";
 import { estilos } from "./db/esquema.server";
 
@@ -26,6 +27,8 @@ export async function obterEstilo(
 	usuarioId: string,
 	estiloId: string,
 ) {
+	const pronto = acharPronto(estiloId);
+	if (pronto) return pronto;
 	const [estilo] = await banco
 		.select(campos)
 		.from(estilos)

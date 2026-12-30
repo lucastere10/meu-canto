@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 // o Grafana (Loki) também lê.
 //
 // Nunca registre: códigos de acesso, e-mails completos, nomes de ambientes,
-// URLs assinadas ou o conteúdo de pedidos.
+// URLs assinadas, o conteúdo de pedidos ou o que a pessoa ditou.
 
 const NIVEIS = ["debug", "info", "aviso", "erro"] as const;
 export type Nivel = (typeof NIVEIS)[number];

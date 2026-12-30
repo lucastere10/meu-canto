@@ -7,6 +7,7 @@ import {
 	isNotNull,
 	isNull,
 	lt,
+	sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Banco } from "./ambientes.server";
@@ -36,10 +37,17 @@ export type ResultadoDoPedido =
 			motivo: "limite" | "nao_encontrada" | "estilo_nao_encontrado";
 	  };
 
+const pedidoParaMostrar = sql<string>`coalesce(${geracoes.resumo}, ${geracoes.pedido})`;
+
 export async function pedirGeracao(
 	banco: Banco,
 	usuarioId: string,
-	entrada: { baseId: string; pedido: string; estiloId?: string },
+	entrada: {
+		baseId: string;
+		pedido: string;
+		resumo?: string;
+		estiloId?: string;
+	},
 	limites: { opcoes: number; mensal: number },
 ): Promise<ResultadoDoPedido> {
 	const [base] = await banco
@@ -77,6 +85,7 @@ export async function pedirGeracao(
 			baseId: base.id,
 			// Escolher só o estilo já é um pedido completo.
 			pedido: entrada.pedido || `Deixar no estilo ${estilo?.nome}`,
+			resumo: entrada.resumo,
 			estilo: estilo && { nome: estilo.nome, descricao: estilo.descricao },
 			opcoes,
 			mes,
@@ -298,7 +307,7 @@ export async function obterFoto(
 		banco
 			.select({
 				id: geracoes.id,
-				pedido: geracoes.pedido,
+				pedido: pedidoParaMostrar,
 				estilo: geracoes.estilo,
 				status: geracoes.status,
 				erro: geracoes.erro,
@@ -352,7 +361,7 @@ export async function obterVersao(
 			altura: imagens.altura,
 			favorita: imagens.favorita,
 			criadoEm: imagens.criadoEm,
-			pedido: geracoes.pedido,
+			pedido: pedidoParaMostrar,
 			foto: { id: foto.id, largura: foto.largura, altura: foto.altura },
 			ambiente: {
 				id: ambientes.id,
