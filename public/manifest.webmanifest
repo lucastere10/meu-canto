@@ -1,0 +1,32 @@
+{
+	"id": "/app",
+	"name": "Meu Canto",
+	"short_name": "Meu Canto",
+	"description": "Fotografe um cômodo, conte o que imagina e veja como ele pode ficar.",
+	"lang": "pt-BR",
+	"start_url": "/app",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#24463f",
+	"theme_color": "#24463f",
+	"icons": [
+		{
+			"src": "/icones/icone-192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/icones/icone-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/icones/icone-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}
