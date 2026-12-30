@@ -1,39 +1,44 @@
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
-import { ditarFn, embalarFala } from "../lib/ditado";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { criarAoVivo } from "../lib/ao-vivo";
+import { abrirDitadoFn, ditarFn, embalarFala, juntarFala } from "../lib/ditado";
 import {
 	DURACAO_MAXIMA_MS,
 	type Gravacao,
 	gravar,
 	SemMicrofone,
 } from "../lib/gravador";
+import { mensagemDe, relatar } from "../lib/telemetria";
 import { MENSAGEM_DE_DITADO } from "../lib/texto";
-import { Botao, estiloLink, estiloOpcao } from "./botao";
+import { Botao, estiloCampo, estiloLink, estiloOpcao } from "./botao";
 import { IconeMicrofone } from "./icones";
 import { FaixaDeVoz, FaixaEmTrabalho } from "./tecido";
 
 type Estado = "parado" | "abrindo" | "ouvindo" | "escrevendo";
 
-// Falar em vez de escrever: o que a pessoa diz vira texto no campo, e ela
-// confere e muda antes de enviar.
+// Falar em vez de escrever: o que a pessoa diz aparece no campo enquanto ela
+// fala, e ela confere e muda antes de enviar.
 export function useDitado(aoOuvir: (fala: string) => void) {
+	const abrir = useServerFn(abrirDitadoFn);
 	const transcrever = useServerFn(ditarFn);
 	const [estado, setEstado] = useState<Estado>("parado");
 	const [erro, setErro] = useState<keyof typeof MENSAGEM_DE_DITADO>();
 	const [conferir, setConferir] = useState(false);
 	const [gravacao, setGravacao] = useState<Gravacao>();
+	// O que já foi entendido, ainda sujeito a mudança.
+	const [parcial, setParcial] = useState("");
 	// A fala fica guardada até virar texto, para ninguém precisar repetir.
 	const pendente = useRef<Blob>(undefined);
 	// Muda a cada ditado. Um ditado cancelado percebe que não é mais o atual.
 	const vez = useRef(0);
+	const desligar = useRef(() => {});
 	const foco = useRef<HTMLButtonElement>(null);
 
 	// Sair da tela no meio desliga o microfone.
-	const aberta = useRef<Gravacao>(undefined);
 	useEffect(
 		() => () => {
 			vez.current++;
-			aberta.current?.parar();
+			desligar.current();
 		},
 		[],
 	);
@@ -48,24 +53,94 @@ export function useDitado(aoOuvir: (fala: string) => void) {
 	}, [estado, conferir, erro]);
 
 	function terminar(motivo?: keyof typeof MENSAGEM_DE_DITADO) {
+		desligar.current();
+		setParcial("");
 		setErro(motivo);
 		setEstado("parado");
 	}
 
+	function concluir(texto: string) {
+		pendente.current = undefined;
+		aoOuvir(texto);
+		setConferir(true);
+		terminar();
+	}
+
+	// O caminho de reserva: manda a gravação inteira de uma vez.
 	async function escrever(fala: Blob, minha: number) {
 		setEstado("escrevendo");
 		setErro(undefined);
-		pendente.current = fala;
 		try {
 			const resultado = await transcrever({ data: embalarFala(fala) });
 			if (vez.current !== minha) return;
-			if (!resultado.ok) return terminar(resultado.motivo);
-			pendente.current = undefined;
-			aoOuvir(resultado.texto);
-			setConferir(true);
-			terminar();
+			if (resultado.ok) concluir(resultado.texto);
+			else terminar(resultado.motivo);
 		} catch {
 			if (vez.current === minha) terminar("falhou");
+		}
+	}
+
+	async function comecar() {
+		const minha = ++vez.current;
+		const atual = () => vez.current === minha;
+		pendente.current = undefined;
+		setConferir(false);
+		setErro(undefined);
+		setEstado("abrindo");
+
+		const aoVivo = criarAoVivo((texto) => {
+			if (atual()) setParcial(texto);
+		});
+		let nova: Gravacao;
+		try {
+			nova = await gravar(aoVivo.enviar);
+		} catch (motivo) {
+			if (!atual()) return;
+			return terminar(
+				motivo instanceof SemMicrofone ? motivo.motivo : "falhou",
+			);
+		}
+		if (!atual()) return nova.parar();
+		desligar.current = () => {
+			nova.parar();
+			aoVivo.fechar();
+		};
+		setGravacao(nova);
+		setEstado("ouvindo");
+
+		// Ela já pode falar enquanto a conexão abre.
+		abrir()
+			.then((resultado) => {
+				if (!atual()) return;
+				if (resultado.ok) aoVivo.conectar(resultado.acesso);
+				else if (resultado.motivo === "falhou") aoVivo.fechar("sem acesso");
+				else {
+					vez.current++;
+					terminar(resultado.motivo);
+				}
+			})
+			.catch((motivo) => aoVivo.fechar(mensagemDe(motivo)));
+
+		const fala = await nova.fala;
+		if (!atual()) return;
+		if (!fala) return terminar("nada");
+		pendente.current = fala;
+		setEstado("escrevendo");
+		const ms = Math.round(performance.now() - nova.inicio);
+		try {
+			const texto = await aoVivo.terminar();
+			if (!atual()) return;
+			relatar("ditado.concluido", { etapa: "ao_vivo", ms });
+			if (texto) concluir(texto);
+			else terminar("nada");
+		} catch (motivo) {
+			if (!atual()) return;
+			relatar("ditado.falhou", {
+				etapa: "ao_vivo",
+				ms,
+				mensagem: mensagemDe(motivo),
+			});
+			await escrever(fala, minha);
 		}
 	}
 
@@ -75,34 +150,13 @@ export function useDitado(aoOuvir: (fala: string) => void) {
 		erro,
 		conferir,
 		gravacao,
+		parcial,
 		foco,
-
-		async comecar() {
-			const minha = ++vez.current;
-			pendente.current = undefined;
-			setConferir(false);
-			setErro(undefined);
-			setEstado("abrindo");
-			try {
-				const nova = await gravar();
-				if (vez.current !== minha) return nova.parar();
-				aberta.current = nova;
-				setGravacao(nova);
-				setEstado("ouvindo");
-				const fala = await nova.fala;
-				if (vez.current !== minha) return;
-				if (fala) await escrever(fala, minha);
-				else terminar("nada");
-			} catch (motivo) {
-				if (vez.current !== minha) return;
-				terminar(motivo instanceof SemMicrofone ? motivo.motivo : "falhou");
-			}
-		},
+		comecar,
 
 		cancelar() {
 			vez.current++;
 			pendente.current = undefined;
-			gravacao?.parar();
 			terminar();
 		},
 
@@ -113,6 +167,48 @@ export function useDitado(aoOuvir: (fala: string) => void) {
 }
 
 type Ditado = ReturnType<typeof useDitado>;
+
+// Campo de texto em que a fala aparece enquanto é dita.
+export function AreaDeTexto({
+	valor,
+	aoMudar,
+	maxLength,
+	ditado,
+	placeholder,
+	className = "",
+	...props
+}: Omit<ComponentProps<"textarea">, "value" | "onChange" | "maxLength"> & {
+	valor: string;
+	aoMudar: (valor: string) => void;
+	maxLength: number;
+	ditado: Ditado;
+}) {
+	const area = useRef<HTMLTextAreaElement>(null);
+	const mostrado = ditado.parcial
+		? juntarFala(valor, ditado.parcial, maxLength)
+		: valor;
+
+	// Acompanha as últimas palavras quando o texto passa da altura do campo.
+	useEffect(() => {
+		if (ditado.parcial) area.current?.scrollTo(0, area.current.scrollHeight);
+	}, [ditado.parcial]);
+
+	return (
+		<textarea
+			ref={area}
+			value={mostrado}
+			readOnly={ditado.ativo}
+			placeholder={
+				ditado.ativo ? "O que você disser aparece aqui" : placeholder
+			}
+			onChange={(evento) => aoMudar(evento.target.value)}
+			maxLength={maxLength}
+			autoCapitalize="sentences"
+			className={`${estiloCampo} field-sizing-content resize-none py-3.5 leading-normal ${className}`}
+			{...props}
+		/>
+	);
+}
 
 export function BotaoDeDitar({
 	ditado,

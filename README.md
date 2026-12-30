@@ -53,8 +53,9 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `pedido`: o mesmo em todas as linhas de um pedido.
 - `sessao`: a mesma visita, tanto no servidor quanto no celular.
 - `perguntarFn` e `descreverEstiloFn`: a conversa e os estilos, com `tokens` de entrada e saída e `custo_usd`. O texto das perguntas nunca é registrado.
-- `ditarFn`: a fala que virou texto, com `segundos` e `custo_usd`. Nem o áudio nem o texto são guardados ou registrados.
-- `celular ditado.falhou`: o microfone não abriu. A `etapa` diz se foi negado, se não existe ou se faltou `https`.
+- `abrirDitadoFn` e `celular ditado.concluido`: um ditado ao vivo que começou e terminou, com `ms` e `custo_usd` calculado pela duração. O som vai direto do celular para a OpenAI.
+- `celular ditado.falhou`: a `etapa` diz o que houve. `negado`, `sem_microfone` e `sem_suporte` são do microfone; `som_ao_vivo` e `ao_vivo` indicam que o app passou para a gravação de reserva.
+- `ditarFn`: a gravação de reserva virou texto, com `segundos` e `custo_usd`. Nem o áudio nem o texto são guardados ou registrados.
 - `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
 

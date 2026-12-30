@@ -38,7 +38,7 @@ Aprovadas em 29/12/2026, com ajustes em 30/12/2026.
 | Imagens por pedido | Uma | Duas ficaram estranhas no uso; `OPCOES_POR_PEDIDO` permite voltar atrás |
 | Antes e depois | Botão que alterna as fotos | No celular, o controle deslizante não ficou bom |
 | Ideias da conversa | De 3 a 5, para marcar várias | Ela monta o conjunto e vê tudo na mesma imagem |
-| Fala para texto | `gpt-transcribe` | É o modelo atual da OpenAI; os anteriores saem do ar em 26/02/2027 |
+| Fala para texto | `gpt-live-transcribe`, com `gpt-transcribe` de reserva | O texto aparece enquanto ela fala; custa quase 4 vezes mais, mas são frações de centavo por ditado |
 | Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
 | Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
 | Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
@@ -88,10 +88,13 @@ Regras que evitam problemas:
 
 ### Ditado
 
-- Funciona ao pedir uma mudança, ao descrever um estilo e na conversa. A fala vira texto no campo, para ela conferir antes de enviar.
-- Cada ditado tem até 1 minuto. Se a internet cair, a fala fica guardada na tela para tentar de novo.
-- Silêncio é percebido no próprio celular e não gera custo.
-- O áudio passa pelo servidor e não é guardado. A OpenAI também não o guarda nem usa para treino.
+- Funciona ao pedir uma mudança, ao descrever um estilo e na conversa. O texto aparece no campo enquanto ela fala, cerca de 1 segundo atrás da voz, e ela confere antes de enviar.
+- O celular manda o som direto para a OpenAI, com uma chave temporária criada pelo servidor. A chave da conta nunca sai do servidor.
+- O celular também grava a fala. Se a conexão ao vivo falhar, a gravação é transcrita no fim; se a internet cair, ela fica guardada na tela para tentar de novo.
+- Cada ditado tem até 1 minuto.
+- Enquanto ninguém fala, nenhum som sai do celular.
+- Os filtros de eco e de ruído do navegador ficam desligados: nos testes, eles trocavam palavras.
+- O app não guarda o áudio. A OpenAI não o usa para treino, mas ao vivo pode retê-lo por até 30 dias para detectar abuso, a mesma regra das fotos e da conversa. Na gravação de reserva, não há retenção.
 
 ### Login
 
@@ -137,8 +140,9 @@ Cada pessoa vê somente os próprios ambientes.
 | 300 imagens por mês | Até cerca de US$ 16 |
 | Conversa com o `gpt-6.1-terra` | Cerca de US$ 0,002 por mensagem (medido) |
 | 500 mensagens por mês | Cerca de US$ 1 |
-| Ditado com o `gpt-transcribe` | US$ 0,0045 por minuto |
-| 500 ditados por mês | Até US$ 2,25, se todos durarem 1 minuto |
+| Ditado ao vivo | US$ 0,017 por minuto; um de 24 segundos custa US$ 0,007 |
+| Ditado pela gravação de reserva | US$ 0,0045 por minuto |
+| 500 ditados por mês | Até US$ 8,50, se todos durarem 1 minuto |
 | Neon grátis | 5 GB de arquivos, 1 GB de banco e 5 GB de tráfego por mês |
 | Neon pago, se precisar | US$ 0,023 por GB de arquivos por mês |
 
@@ -235,7 +239,8 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
 - [x] `bun run db:migrar`, que cria as colunas do ditado e do resumo
 - [x] Conversa, ideias em uma imagem só e estilo guardado, no app com serviços reais
-- [ ] Ditado e compartilhamento no celular, com `bun run dev:https`
+- [x] Ditado no app, em `https`, com a gravação inteira
+- [ ] Ditado com o texto ao vivo e compartilhamento no celular
 
 **Antes da Fase 5**
 
@@ -252,7 +257,7 @@ O celular dela é Android, então os testes começam pelo Chrome do Android.
 
 - [Neon: planos](https://neon.com/docs/introduction/plans.md), [regiões do storage](https://neon.com/docs/storage/overview) e [compatibilidade com S3](https://neon.com/docs/storage/s3-compatibility)
 - [TanStack Start 1.0](https://tanstack.com/blog/tanstack-start-1-0) e [hospedagem com Bun](https://tanstack.com/start/latest/docs/framework/react/guide/hosting)
-- [OpenAI: geração e custo de imagens](https://developers.openai.com/api/docs/guides/image-generation.md), [fala para texto](https://developers.openai.com/api/docs/guides/speech-to-text.md), [preços](https://developers.openai.com/api/docs/pricing.md) e [uso dos dados](https://developers.openai.com/api/docs/guides/your-data.md)
+- [OpenAI: geração e custo de imagens](https://developers.openai.com/api/docs/guides/image-generation.md), [fala para texto](https://developers.openai.com/api/docs/guides/speech-to-text.md), [fala ao vivo](https://developers.openai.com/api/docs/guides/realtime-transcription.md), [preços](https://developers.openai.com/api/docs/pricing.md) e [uso dos dados](https://developers.openai.com/api/docs/guides/your-data.md)
 - [Relato sobre pg-boss e suspensão do Neon](https://dev.to/twio_ai/from-pg-boss-to-cloud-tasks-fixing-queue-bursts-and-db-connection-failures-on-serverless-ii5)
 - [Impeccable](https://github.com/pbakaus/impeccable)
 

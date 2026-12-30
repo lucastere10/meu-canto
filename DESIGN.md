@@ -137,7 +137,7 @@ Uma foto por vez. No canto de baixo, um botão de 56px em Linha, com duas setas 
 A pergunta fica à direita, em Linha com texto em Tinta. A resposta é texto corrido, sem balão. As ideias são cartões de marcar, com título e pedido; o marcado fica em Linha com texto em Tinta. Abaixo do conjunto, um só botão secundário, "Ver como fica". O único botão em mostarda é "Falar" com o campo vazio e "Enviar" com ele escrito.
 
 ### Ditado
-Um painel em Feltro toma o lugar do botão de falar. A faixa de 36px mostra o tecido do ambiente, que se estica com o volume da voz e corre enquanto a fala vira texto. Durante o ditado, "Terminei" é a única ação em mostarda.
+O texto cresce no próprio campo enquanto a pessoa fala, e o campo só aceita digitação depois. Um painel em Feltro toma o lugar do botão de falar. A faixa de 36px mostra o tecido do ambiente, que se estica com o volume da voz e corre enquanto a fala vira texto. Durante o ditado, "Terminei" é a única ação em mostarda.
 
 ### Opções
 Botões de 48px em Feltro para sugestões e estilos. O escolhido fica em Linha com texto em Tinta, e a descrição do estilo aparece abaixo.

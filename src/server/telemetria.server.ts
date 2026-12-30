@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EVENTOS } from "../lib/telemetria";
+import { custoAoVivo } from "./openai-voz.server";
 import { type Registrador, registrar } from "./registro.server";
 
 const TAMANHO_MAXIMO = 32 * 1024;
@@ -61,8 +62,14 @@ export function criarReceptorDeRelatos(
 				sessao: request.headers.get("x-sessao")?.slice(0, 16),
 				// Aparece quando o relato esperou a internet voltar.
 				atraso_s: atraso > 5 ? atraso : undefined,
+				// Ao vivo, o som não passa pelo servidor. Só o celular sabe quanto durou.
+				custo_usd:
+					evento === "ditado.concluido" && detalhes.etapa === "ao_vivo"
+						? custoAoVivo(detalhes.ms ?? 0)
+						: undefined,
 			};
-			if (evento === "envio.concluido") saida.info(`celular ${evento}`, campos);
+			if (evento.endsWith(".concluido"))
+				saida.info(`celular ${evento}`, campos);
 			else saida.aviso(`celular ${evento}`, campos);
 		}
 		return 204;

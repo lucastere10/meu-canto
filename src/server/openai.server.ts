@@ -115,6 +115,7 @@ export function criarGerador(
 			await chamarOpenAI(
 				config,
 				"/images/edits",
+				config.MODELO_DE_IMAGEM,
 				{
 					model: config.MODELO_DE_IMAGEM,
 					quality: config.QUALIDADE_DE_IMAGEM,

@@ -143,6 +143,7 @@ export function criarIADeTexto(
 			await chamarOpenAI(
 				config,
 				"/responses",
+				modelo,
 				{
 					model: modelo,
 					instructions: instrucoes,

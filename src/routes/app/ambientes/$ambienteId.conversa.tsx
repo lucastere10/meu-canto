@@ -3,13 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { Botao, estiloLink, estiloOpcao } from "../../../components/botao";
 import {
-	Botao,
-	estiloCampo,
-	estiloLink,
-	estiloOpcao,
-} from "../../../components/botao";
-import {
+	AreaDeTexto,
 	AvisosDoDitado,
 	PainelDoDitado,
 	useDitado,
@@ -148,43 +144,41 @@ function Conversa() {
 						temTexto={Boolean(texto.trim())}
 						className="pb-2"
 					/>
-					{ditado.ativo ? (
-						<PainelDoDitado ditado={ditado} padrao={ambiente.padrao} />
-					) : (
-						<div className="flex items-end gap-3">
-							<textarea
-								aria-label="Sua pergunta"
-								placeholder="Escreva ou fale"
-								value={texto}
-								onChange={(evento) => setTexto(evento.target.value)}
-								maxLength={TAMANHO_DA_PERGUNTA}
-								rows={1}
-								autoCapitalize="sentences"
-								className={`${estiloCampo} field-sizing-content max-h-40 min-w-0 flex-1 resize-none py-3.5 leading-normal`}
-							/>
-							{/* Um botão só: falar com o campo vazio, enviar com ele escrito. */}
-							{texto.trim() ? (
-								<Botao
-									key="enviar"
-									ref={ditado.foco}
-									type="submit"
-									disabled={ocupado}
-								>
-									Enviar
-								</Botao>
-							) : (
-								<Botao
-									key="falar"
-									ref={ditado.foco}
-									disabled={ocupado}
-									onClick={ditado.comecar}
-								>
-									<IconeMicrofone />
-									Falar
-								</Botao>
-							)}
-						</div>
-					)}
+					<div className="flex flex-wrap items-end gap-3">
+						<AreaDeTexto
+							aria-label="Sua pergunta"
+							placeholder="Escreva ou fale"
+							valor={texto}
+							aoMudar={setTexto}
+							maxLength={TAMANHO_DA_PERGUNTA}
+							ditado={ditado}
+							rows={1}
+							className={`max-h-40 min-w-0 ${ditado.ativo ? "" : "flex-1"}`}
+						/>
+						{/* Um botão só: falar com o campo vazio, enviar com ele escrito. */}
+						{ditado.ativo ? (
+							<PainelDoDitado ditado={ditado} padrao={ambiente.padrao} />
+						) : texto.trim() ? (
+							<Botao
+								key="enviar"
+								ref={ditado.foco}
+								type="submit"
+								disabled={ocupado}
+							>
+								Enviar
+							</Botao>
+						) : (
+							<Botao
+								key="falar"
+								ref={ditado.foco}
+								disabled={ocupado}
+								onClick={ditado.comecar}
+							>
+								<IconeMicrofone />
+								Falar
+							</Botao>
+						)}
+					</div>
 				</form>
 			}
 		>

@@ -76,17 +76,60 @@ export function criarOpenAIFalsa(porta = 0) {
 		demora: 0,
 		falhas: [] as Resposta[],
 		fala: "Quero uma parede verde-clara e um tapete bege.",
+		// Quantos blocos de som a conexão ao vivo aguenta antes de cair.
+		caiApos: Number.POSITIVE_INFINITY,
 	};
+	const aoVivo = { sessoes: [] as unknown[], blocos: 0 };
 
-	const servidor = Bun.serve({
+	const servidor = Bun.serve<{ blocos: number }>({
 		port: porta,
 		idleTimeout: 60,
-		async fetch(request) {
+		websocket: {
+			// Uma palavra a cada 3 blocos de 100 ms, como quem fala.
+			message(ws, dados) {
+				const { type } = JSON.parse(String(dados));
+				const palavras = situacao.fala.split(/(?= )/);
+				const enviar = (evento: string, resto: object) =>
+					ws.send(
+						JSON.stringify({
+							type: `conversation.item.input_audio_transcription.${evento}`,
+							item_id: "item_1",
+							...resto,
+						}),
+					);
+				if (type === "input_audio_buffer.append") {
+					aoVivo.blocos++;
+					const n = ws.data.blocos++;
+					if (ws.data.blocos > situacao.caiApos) ws.terminate();
+					else if (n % 3 === 0 && palavras[n / 3]) {
+						enviar("delta", { delta: palavras[n / 3] });
+					}
+				}
+				if (type === "input_audio_buffer.commit") {
+					enviar("completed", { transcript: situacao.fala });
+				}
+			},
+		},
+		async fetch(request, server) {
 			const { pathname } = new URL(request.url);
+			if (pathname.endsWith("/realtime")) {
+				const [protocolo, chave] =
+					request.headers.get("sec-websocket-protocol")?.split(", ") ?? [];
+				if (chave !== "openai-insecure-api-key.ek_teste") {
+					return new Response(null, { status: 401 });
+				}
+				server.upgrade(request, {
+					data: { blocos: 0 },
+					headers: { "sec-websocket-protocol": protocolo },
+				});
+				return;
+			}
 			const ehTexto = pathname.endsWith("/responses");
 			const ehFala = pathname.endsWith("/audio/transcriptions");
+			const ehAoVivo = pathname.endsWith("/client_secrets");
 			const recebido = ehFala ? null : await request.json();
 			if (ehFala) ditados.push(await request.formData());
+			else if (ehAoVivo) aoVivo.sessoes.push(recebido);
 			else if (ehTexto) conversas.push(recebido);
 			else pedidos.push(recebido);
 			await Bun.sleep(situacao.demora);
@@ -101,6 +144,7 @@ export function criarOpenAIFalsa(porta = 0) {
 			}
 
 			if (ehTexto) return responderTexto(recebido);
+			if (ehAoVivo) return Response.json({ value: "ek_teste" });
 			if (ehFala) {
 				return Response.json({
 					text: situacao.fala,
@@ -138,6 +182,7 @@ export function criarOpenAIFalsa(porta = 0) {
 		pedidos,
 		conversas,
 		ditados,
+		aoVivo,
 		situacao,
 		encerrar: () => servidor.stop(true),
 		config: {
