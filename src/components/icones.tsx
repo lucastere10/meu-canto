@@ -70,6 +70,28 @@ export const IconeEstilo = () => (
 	</Icone>
 );
 
+// Duas setas em arco, uma apontando para a outra.
+export const IconeTrocar = () => (
+	<Icone>
+		<path d="M4 11a8 8 0 0 1 14-4.5L20.5 9M20.5 4v5h-5" />
+		<path d="M20 13a8 8 0 0 1-14 4.5L3.5 15M3.5 20v-5h5" />
+	</Icone>
+);
+
+export const IconeMicrofone = () => (
+	<Icone>
+		<rect x="9" y="3" width="6" height="11" rx="3" />
+		<path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" />
+	</Icone>
+);
+
+export const IconeMarcado = ({ marcado }: { marcado: boolean }) => (
+	<Icone>
+		<rect x="4" y="4" width="16" height="16" rx="1" />
+		{marcado && <path d="m8 12.2 3 3 5.2-6" />}
+	</Icone>
+);
+
 export const IconeVoltar = () => (
 	<Icone>
 		<path d="M19 12H5M11 6l-6 6 6 6" />
