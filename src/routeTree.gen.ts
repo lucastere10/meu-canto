@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as ApiTelemetriaRouteImport } from './routes/api/telemetria'
 import { Route as AppIndexRouteImport } from './routes/app/index'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntrarRoute = EntrarRouteImport.update({
@@ -121,6 +127,7 @@ const AppAmbientesAmbienteIdVersoesVersaoIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/contato'
     | '/entrar'
     | '/api/telemetria'
     | '/app/conta'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contato'
     | '/entrar'
     | '/api/telemetria'
     | '/app/conta'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/contato'
     | '/entrar'
     | '/api/telemetria'
     | '/app/conta'
@@ -237,6 +249,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  ContatoRoute: typeof ContatoRoute
   EntrarRoute: typeof EntrarRoute
   ApiTelemetriaRoute: typeof ApiTelemetriaRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrar': {
@@ -404,6 +424,7 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  ContatoRoute: ContatoRoute,
   EntrarRoute: EntrarRoute,
   ApiTelemetriaRoute: ApiTelemetriaRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

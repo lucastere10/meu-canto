@@ -12,6 +12,16 @@ colors:
   tinta: "#1c2f2a"
   aviso: "#ffc9bb"
 typography:
+  display:
+    fontFamily: "Bree Serif, Georgia, serif"
+    fontSize: "clamp(2.5rem, 4.3vw, 4.25rem)"
+    fontWeight: 400
+    lineHeight: 1.1
+  section:
+    fontFamily: "Bree Serif, Georgia, serif"
+    fontSize: "2.75rem"
+    fontWeight: 400
+    lineHeight: 1.1
   headline:
     fontFamily: "Bree Serif, Georgia, serif"
     fontSize: "2.125rem"
@@ -99,6 +109,8 @@ Verdes de feltro, texto claro e uma única cor de ação.
 **Display Font:** Bree Serif. **Body Font:** Cabin. As duas ficam em `public/fontes`.
 
 ### Hierarchy
+- **Display** (400, de 2.5rem a 4.25rem, 1.1): só na página pública, na abertura e na história do projeto.
+- **Section** (400, 2.75rem, 1.1): títulos de seção da página pública no computador; no celular, valem 2.125rem.
 - **Headline** (400, 2.125rem, 1.1): título da tela.
 - **Title** (400, 1.625rem, 1.1): nome do ambiente nos cartões.
 - **Body** (400, 1.125rem, 1.5): textos. Perguntas e instruções usam 1.25rem.
@@ -114,7 +126,7 @@ Sem sombras. A profundidade vem dos três tons de verde.
 
 ## Shapes
 
-Cantos de 6px em tudo. A borda em zigue-zague é exclusiva das amostras de tecido.
+Cantos de 6px em tudo. A borda em zigue-zague é exclusiva dos tecidos e das telas recortadas da página pública.
 
 ## Components
 
@@ -144,6 +156,9 @@ Botões de 48px em Feltro para sugestões e estilos. O escolhido fica em Linha c
 
 ### Pedido
 Cartão em Feltro com o texto do pedido, o andamento ou o erro e a imagem na largura toda. O coração marca a favorita.
+
+### Página pública
+A sala de exemplo ocupa a primeira tela, com quatro panos pendurados. O escolhido fica mais comprido, com a etiqueta em Linha. Ao trocar, uma faixa do pano desce pela foto e deixa a sala vestida; com movimento reduzido, a foto só troca. O mesmo pano acompanha a página até o contato. As telas do app aparecem recortadas em zigue-zague, como amostras. Toda foto que não é real leva a etiqueta "Sala de exemplo".
 
 ## Do's and Don'ts
 

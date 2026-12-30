@@ -33,7 +33,14 @@ export const enviarContatoFn = createServerFn({ method: "POST" })
 		return receber(data);
 	});
 
-// O link só aparece na página quando o endereço está no .env.
-export const lerPortfolioFn = createServerFn({ method: "GET" }).handler(
-	() => obterEnv().ENDERECO_DO_PORTFOLIO ?? null,
+export const lerPaginaPublicaFn = createServerFn({ method: "GET" }).handler(
+	() => {
+		const env = obterEnv();
+		return {
+			// O link só aparece na página quando o endereço está no .env.
+			portfolio: env.ENDERECO_DO_PORTFOLIO ?? null,
+			// Quem mostra a prévia do link precisa do endereço completo da imagem.
+			endereco: env.BETTER_AUTH_URL.replace(/\/$/, ""),
+		};
+	},
 );
