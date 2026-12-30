@@ -5,6 +5,7 @@
 	"scripts": {
 		"dev": "bun --bun vite dev --port 3000",
 		"dev:rede": "bun --bun vite dev --port 3000 --host",
+		"dev:https": "HTTPS_LOCAL=1 bun --bun vite dev --port 3000 --host",
 		"build": "bun --bun vite build",
 		"test": "bun test",
 		"tipos": "tsc --noEmit",
@@ -38,6 +39,7 @@
 		"@types/node": "^22.10.2",
 		"@types/react": "^19.2.0",
 		"@types/react-dom": "^19.2.0",
+		"@vitejs/plugin-basic-ssl": "^2.3.0",
 		"@vitejs/plugin-react": "^6.0.1",
 		"drizzle-kit": "^0.31.11",
 		"typescript": "^6.0.2",

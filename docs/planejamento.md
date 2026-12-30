@@ -214,7 +214,7 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 | A IA muda janelas, proporções ou móveis que deviam ficar | Instrução fixa, foto original como referência e teste na Fase 3 |
 | Gasto acima do esperado | Lista de e-mails, limite mensal no app e acompanhamento no painel da OpenAI |
 | TanStack Start recente | Fixar versões e manter regras de negócio fora do framework |
-| Instalação do PWA e microfone exigem HTTPS | Em casa, liberar o endereço no Chrome do celular, como explica o `README.md`; validar na Fase 6 |
+| Instalação do PWA e microfone exigem HTTPS | Em casa, `bun run dev:https`, como explica o `README.md`; validar a instalação na Fase 6 |
 | Fotos do interior da casa são privadas | Bucket privado, fotos servidas pelo app só com login e remoção da localização |
 
 ## 7. O que preciso de você
@@ -235,7 +235,7 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
 - [x] `bun run db:migrar`, que cria as colunas do ditado e do resumo
 - [x] Conversa, ideias em uma imagem só e estilo guardado, no app com serviços reais
-- [ ] Ditado no app: em 30/12/2026 o navegador negou o microfone por falta de `https`
+- [ ] Ditado e compartilhamento no celular, com `bun run dev:https`
 
 **Antes da Fase 5**
 

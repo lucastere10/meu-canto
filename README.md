@@ -13,15 +13,16 @@ O escopo, as decisões e as fases estão em [docs/planejamento.md](docs/planejam
 
 Sem `RESEND_API_KEY`, o código de acesso aparece no terminal em vez de ir por e-mail.
 
-### Testar o microfone no celular
+### Testar o microfone e o compartilhamento no celular
 
-O navegador só libera o microfone em `https` ou `localhost`, e em casa o celular abre o app por `http://IP:3000`. Para testar no Chrome do Android:
+O navegador só libera os dois em `https`. Para abrir o app assim na rede de casa:
 
-1. Abra `chrome://flags/#unsafely-treat-insecure-origin-as-secure`
-2. Escreva o endereço do app, como `http://192.168.0.10:3000`, e escolha Enabled
-3. Reinicie o Chrome pelo botão que aparece embaixo
+1. Rode `bun run dev:https` no lugar de `bun run dev:rede`
+2. No celular, abra `https://IP-DO-COMPUTADOR:3000`, com o `s`
+3. No aviso de conexão não particular, toque em **Avançado** e siga para o endereço
+4. Entre de novo com o código: o login do endereço `http` não vale no `https`
 
-Faça isso só em aparelhos de teste. Em produção, com `https`, não é preciso.
+O aviso aparece porque o certificado é feito neste computador, e não por uma empresa reconhecida. Pode voltar a aparecer depois de alguns dias. O `.env` continua com `http`; o comando faz a troca sozinho.
 
 ## Comandos
 
@@ -29,6 +30,7 @@ Faça isso só em aparelhos de teste. Em produção, com `https`, não é precis
 |---|---|
 | `bun run dev` | Abre o app neste computador |
 | `bun run dev:rede` | Abre também para o celular na mesma rede |
+| `bun run dev:https` | O mesmo, em `https`, para usar microfone e compartilhar |
 | `bun run test` | Roda os testes, sem precisar do Neon |
 | `bun run tipos` | Confere os tipos |
 | `bun run check` | Confere estilo e problemas no código |
