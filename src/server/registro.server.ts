@@ -318,6 +318,15 @@ export function anotarErro(erro: unknown) {
 	return true;
 }
 
+// O erro de verdade fica nos registros. O navegador recebe só o número para
+// encontrá-lo, sem consultas do banco nem detalhes do servidor.
+export function erroParaFora() {
+	const id = pedidoAtual.getStore()?.id.slice(0, 8);
+	return new Error(
+		id ? `Falha no servidor, pedido ${id}` : "Falha no servidor",
+	);
+}
+
 function somarMedida(pedido: Pedido | undefined, tipo: string, ms: number) {
 	if (!pedido) return;
 	const medida = pedido.medidas.get(tipo) ?? { vezes: 0, ms: 0 };

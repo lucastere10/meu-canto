@@ -57,6 +57,8 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `celular ditado.falhou`: a `etapa` diz o que houve. `negado`, `sem_microfone` e `sem_suporte` são do microfone; `som_ao_vivo` e `ao_vivo` indicam que o app passou para a gravação de reserva.
 - `ditarFn`: a gravação de reserva virou texto, com `segundos` e `custo_usd`. Nem o áudio nem o texto são guardados ou registrados.
 - `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
+- `contato.robo` e `contato.limite_atingido`: mensagens da página pública que foram barradas. O conteúdo das mensagens nunca é registrado.
+- `Falha no servidor, pedido 3feb9aa9`: é só isso que o navegador recebe quando algo falha. Procure esse `pedido` no terminal para ver o erro completo.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
 
 | Nível | Quando aparece |
@@ -74,4 +76,5 @@ Ao registrar algo novo, use `src/server/registro.server.ts` e nunca inclua códi
 
 - `src/routes`: páginas e rotas de API
 - `src/server`: código que só roda no servidor (login, banco, fotos, e-mail, registros)
+- `public`: ícones, manifesto, service worker e as fotos da sala de exemplo
 - `drizzle`: migrações do banco

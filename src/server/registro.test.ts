@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { notFound } from "@tanstack/react-router";
 import { DrizzleQueryError } from "drizzle-orm/errors";
+import { registrarFuncao } from "../lib/observabilidade";
 import {
 	acompanharPedido,
 	anotar,
@@ -139,6 +141,33 @@ describe("linha de cada pedido", () => {
 });
 
 describe("privacidade", () => {
+	test("o navegador recebe o número do pedido, e não a consulta que falhou", async () => {
+		const { saida, linhas } = preparar();
+		const falhar = (erro: unknown) =>
+			acompanharPedido(
+				pedido("/_serverFn/listarEstilosFn"),
+				async () => {
+					await registrarFuncao.options.server?.({
+						next: () => Promise.reject(erro),
+						serverFnMeta: { name: "listarEstilosFn" },
+					} as never);
+					return responder(200);
+				},
+				saida,
+			);
+		const consulta = new Error('Failed query: select "id" from "estilos"');
+		const recebido = await falhar(consulta).catch((erro) => erro);
+		const { pedido: id, message } = JSON.parse(linhas[0]);
+		expect(recebido.message).toBe(
+			`Falha no servidor, pedido ${id.slice(0, 8)}`,
+		);
+		expect(message).toContain("Failed query");
+
+		// Página que não existe continua sendo reconhecida como tal.
+		const naoExiste = notFound();
+		expect(await falhar(naoExiste).catch((erro) => erro)).toBe(naoExiste);
+	});
+
 	test("parâmetros de consulta, e-mails e assinaturas não aparecem", () => {
 		const consulta = descreverErro(
 			new DrizzleQueryError(

@@ -93,7 +93,15 @@ const TRAMAS: Trama[] = [
 	},
 ];
 
-function Trama({ id, padrao }: { id: string; padrao: number }) {
+function Trama({
+	id,
+	padrao,
+	escala = 1,
+}: {
+	id: string;
+	padrao: number;
+	escala?: number;
+}) {
 	const trama = TRAMAS[padrao % TRAMAS.length];
 	return (
 		<defs>
@@ -102,6 +110,7 @@ function Trama({ id, padrao }: { id: string; padrao: number }) {
 				width={trama.largura}
 				height={trama.altura}
 				patternUnits="userSpaceOnUse"
+				patternTransform={escala === 1 ? undefined : `scale(${escala})`}
 			>
 				<rect width={trama.largura} height={trama.altura} fill={trama.fundo} />
 				{trama.fios}
@@ -148,6 +157,23 @@ export function Amostra({
 		>
 			<Trama id={id} padrao={padrao} />
 			<path d={CONTORNO} fill={`url(#${id})`} />
+		</svg>
+	);
+}
+
+// Pano grande, para a página pública. O tamanho e o corte vêm de quem o usa.
+export function Pano({
+	padrao,
+	escala = 2,
+}: {
+	padrao: number;
+	escala?: number;
+}) {
+	const id = useId();
+	return (
+		<svg className="block size-full" aria-hidden="true">
+			<Trama id={id} padrao={padrao} escala={escala} />
+			<rect width="100%" height="100%" fill={`url(#${id})`} />
 		</svg>
 	);
 }

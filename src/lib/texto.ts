@@ -47,6 +47,17 @@ export const MENSAGEM_DE_DITADO = {
 		"Não deu para escrever o que você disse. Sua fala está guardada, não precisa repetir.",
 };
 
+export const MENSAGEM_DE_CONTATO = {
+	faltando: "Preencha nome, e-mail e mensagem.",
+	email_invalido:
+		"Confira o e-mail. Ele precisa ser parecido com nome@site.com.",
+	muitas:
+		"Chegaram muitas mensagens na última hora. A sua continua aqui: tente mais tarde.",
+	indisponivel:
+		"O contato está fora do ar. Sua mensagem continua aqui: tente mais tarde.",
+	falhou: "A mensagem não foi enviada. Confira a internet e tente de novo.",
+};
+
 export const nomeDoArquivo = (ambiente: string) =>
 	`meu-canto-${ambiente
 		.normalize("NFD")

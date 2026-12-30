@@ -33,6 +33,10 @@ const esquema = z
 		EMAILS_AUTORIZADOS: listaDeEmails,
 		RESEND_API_KEY: opcional,
 		EMAIL_REMETENTE: opcional,
+		EMAIL_DE_CONTATO: opcional.pipe(z.email().optional()),
+		ENDERECO_DO_PORTFOLIO: opcional.pipe(
+			z.url({ protocol: /^https?$/ }).optional(),
+		),
 	})
 	.superRefine((env, ctx) => {
 		const temChave = Boolean(env.RESEND_API_KEY);

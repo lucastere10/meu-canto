@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 7, 30/12/2026. Fases 1 a 4 programadas, com os ajustes pedidos depois do primeiro uso da Fase 4.
+Versão 8, 30/12/2026. Fases 1 a 5 programadas. Todas foram usadas de verdade; na Fase 5, falta confirmar que um contato chega ao e-mail.
 
 ## 1. O projeto
 
@@ -39,6 +39,8 @@ Aprovadas em 29/12/2026, com ajustes em 30/12/2026.
 | Antes e depois | Botão que alterna as fotos | No celular, o controle deslizante não ficou bom |
 | Ideias da conversa | De 3 a 5, para marcar várias | Ela monta o conjunto e vê tudo na mesma imagem |
 | Fala para texto | `gpt-live-transcribe`, com `gpt-transcribe` de reserva | O texto aparece enquanto ela fala; custa quase 4 vezes mais, mas são frações de centavo por ditado |
+| Página pública | Composição "O mostruário aberto", para quem vê o portfólio | Escolhida por você entre três; puxar um tecido veste a sala |
+| Imagens da página pública | Sala fictícia, criada pela OpenAI e mudada pelo próprio app | Mostra o app de verdade sem expor a casa |
 | Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
 | Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
 | Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
@@ -96,6 +98,18 @@ Regras que evitam problemas:
 - Os filtros de eco e de ruído do navegador ficam desligados: nos testes, eles trocavam palavras.
 - O app não guarda o áudio. A OpenAI não o usa para treino, mas ao vivo pode retê-lo por até 30 dias para detectar abuso, a mesma regra das fotos e da conversa. Na gravação de reserva, não há retenção.
 
+### Página pública
+
+- A sala de exemplo aparece com os quatro estilos prontos, sempre com a etiqueta "Sala de exemplo". As telas são do app real.
+- O link do portfólio só aparece com `ENDERECO_DO_PORTFOLIO` preenchido no `.env`.
+- O contato chega por e-mail, só em texto, e responder fala direto com a pessoa. Tem campo armadilha e limite de 20 mensagens por hora, contado na memória do servidor.
+- Buscadores não indexam o app nem a tela de entrar.
+
+### Instalação
+
+- O botão de instalar aparece em Conta, no Chrome do Android e do computador. No iPhone, a instalação é pelo menu Compartilhar do Safari.
+- O service worker só mostra a página "Sem internet". Fotos e dados não ficam guardados no aparelho.
+
 ### Login
 
 O servidor confere a lista de e-mails antes de enviar o código e em cada geração. Para um e-mail fora da lista, a tela mostra a mesma mensagem, sem revelar quem tem acesso. O código expira, tem limite de tentativas, e a sessão é longa.
@@ -104,8 +118,8 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 
 | Rota | Acesso | Conteúdo |
 |---|---|---|
-| `/` | Pública | Hero com antes e depois, a ideia, link do portfólio |
-| `/contato` | Pública | Formulário que envia e-mail pelo Resend |
+| `/` | Pública | Sala que muda com os tecidos, como funciona, por que existe, contato e portfólio |
+| `/contato` | Pública | Endereço curto que leva ao formulário da página inicial |
 | `/entrar` | Pública | E-mail e código |
 | `/app` | Restrita | Lista de ambientes; é onde o PWA instalado abre |
 | `/app/ambientes/:id` | Restrita | Fotos e versões favoritas |
@@ -116,7 +130,7 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 
 Todo pedido ao servidor é registrado, e o celular relata o que falhou antes de chegar a ele. O formato está no `README.md`.
 
-As páginas públicas não consultam o banco, para que visitas não acordem o Neon. O contato tem campo armadilha e limite de envios contra spam.
+A página pública não consulta o banco, para que visitas não acordem o Neon.
 
 ### Dados
 
@@ -208,6 +222,7 @@ Ao fim desta fase, o app já resolve o problema principal. É o melhor momento p
 - Registros: ligar o `pedido` ao rastro do Cloud Logging e decidir sobre o Grafana
 - Informar ao Better Auth o proxy do Cloud Run; sem isso, o limite de tentativas de login é compartilhado entre todos
 - Instalação do PWA testada no celular dela
+- Servir os arquivos de `dist/client` compactados e com cache; o servidor do TanStack Start não faz isso sozinho
 
 Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
@@ -242,10 +257,12 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 - [x] Ditado com o texto ao vivo, no app com serviços reais
 - [ ] Botão de compartilhar no celular, em `https`
 
-**Antes da Fase 5**
+**Para concluir a Fase 5**
 
-- [ ] Endereço do portfólio e e-mail que recebe os contatos
-- [ ] Imagens que podem aparecer na página pública, com o aceite dela se forem da casa
+- [x] E-mail que recebe os contatos
+- [x] Imagens da página pública: sala fictícia
+- [ ] Endereço do portfólio, em `ENDERECO_DO_PORTFOLIO` no `.env`
+- [ ] Enviar um contato pela página e conferir se chega ao e-mail
 
 **Antes da Fase 6**
 
