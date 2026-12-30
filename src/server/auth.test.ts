@@ -10,7 +10,15 @@ const MAE = "mae@example.com";
 const ESTRANHO = "estranho@example.com";
 
 const pglite = new PGlite();
-const banco = drizzle(pglite, { schema: esquema });
+let consultas = 0;
+const banco = drizzle(pglite, {
+	schema: esquema,
+	logger: {
+		logQuery: () => {
+			consultas++;
+		},
+	},
+});
 await migrate(banco, { migrationsFolder: "drizzle" });
 
 let auth: Auth;
@@ -48,13 +56,24 @@ const pedirCodigo = (email: string, type = "sign-in") =>
 const entrar = (email: string, otp: string) =>
 	chamar("/sign-in/email-otp", { email, otp });
 
-function cabecalhosDaSessao(resposta: Response) {
-	const cookie = resposta.headers
-		.getSetCookie()
-		.map((linha) => linha.split(";")[0])
-		.join("; ");
-	return new Headers({ cookie });
-}
+const cookiesDe = (linhas: string[]) =>
+	new Map(
+		linhas.map((linha) => {
+			const [par] = linha.split(";");
+			const corte = par.indexOf("=");
+			return [par.slice(0, corte), par.slice(corte + 1)];
+		}),
+	);
+
+const emCabecalho = (cookies: Map<string, string>) =>
+	new Headers({
+		cookie: [...cookies].map(([nome, valor]) => `${nome}=${valor}`).join("; "),
+	});
+
+const cabecalhosDaSessao = (resposta: Response) =>
+	emCabecalho(cookiesDe(resposta.headers.getSetCookie()));
+
+const ignorar = () => {};
 
 describe("login por código", () => {
 	test("e-mail autorizado recebe 6 dígitos e entra", async () => {
@@ -69,6 +88,7 @@ describe("login por código", () => {
 			auth,
 			autorizados,
 			cabecalhosDaSessao(resposta),
+			ignorar,
 		);
 		expect(usuario?.email).toBe(MAE);
 	});
@@ -123,7 +143,9 @@ describe("login por código", () => {
 		await pedirCodigo(MAE);
 		const resposta = await entrar(MAE, enviados[0].codigo);
 		const cabecalhos = cabecalhosDaSessao(resposta);
-		expect(await lerUsuario(auth, new Set([ESTRANHO]), cabecalhos)).toBeNull();
+		expect(
+			await lerUsuario(auth, new Set([ESTRANHO]), cabecalhos, ignorar),
+		).toBeNull();
 	});
 
 	test("outros usos do código e cadastro com senha ficam fechados", async () => {
@@ -135,5 +157,67 @@ describe("login por código", () => {
 			name: "Mãe",
 		});
 		expect(cadastro.ok).toBe(false);
+	});
+});
+
+describe("renovação da sessão", () => {
+	const CACHE = "better-auth.session_data";
+	const SESSAO = "better-auth.session_token";
+	const DIA = 24 * 60 * 60 * 1000;
+
+	async function entrarEGuardarCookies() {
+		await pedirCodigo(MAE);
+		const resposta = await entrar(MAE, enviados[0].codigo);
+		return cookiesDe(resposta.headers.getSetCookie());
+	}
+
+	// Faz o papel do navegador: envia os cookies e guarda os que voltarem.
+	async function abrirTela(navegador: Map<string, string>) {
+		consultas = 0;
+		const recebidos: string[] = [];
+		const usuario = await lerUsuario(
+			auth,
+			autorizados,
+			emCabecalho(navegador),
+			(cookies) => recebidos.push(...cookies),
+		);
+		for (const [nome, valor] of cookiesDe(recebidos))
+			navegador.set(nome, valor);
+		return { email: usuario?.email, recebidos, consultas };
+	}
+
+	test("cache vencido é renovado, e as próximas telas não vão ao banco", async () => {
+		const navegador = await entrarEGuardarCookies();
+		expect((await abrirTela(navegador)).consultas).toBe(0);
+
+		// O navegador descarta o cookie do cache depois de 5 minutos.
+		navegador.delete(CACHE);
+		const primeira = await abrirTela(navegador);
+		expect(primeira.consultas).toBeGreaterThan(0);
+		expect(navegador.has(CACHE)).toBe(true);
+
+		expect(await abrirTela(navegador)).toEqual({
+			email: MAE,
+			recebidos: [],
+			consultas: 0,
+		});
+	});
+
+	test("usar o app empurra a validade para mais 90 dias", async () => {
+		const navegador = await entrarEGuardarCookies();
+		navegador.delete(CACHE);
+		// Como se o login tivesse sido feito há 10 dias.
+		await banco.update(esquema.session).set({
+			expiresAt: new Date(Date.now() + 80 * DIA),
+			updatedAt: new Date(Date.now() - 10 * DIA),
+		});
+
+		const { recebidos } = await abrirTela(navegador);
+		const cookie = recebidos.find((linha) => linha.startsWith(`${SESSAO}=`));
+		const validade = Number(cookie?.match(/Max-Age=(\d+)/i)?.[1]) * 1000;
+		expect(validade).toBeGreaterThan(89 * DIA);
+
+		const [sessao] = await banco.select().from(esquema.session);
+		expect(sessao.expiresAt.getTime()).toBeGreaterThan(Date.now() + 89 * DIA);
 	});
 });
