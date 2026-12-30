@@ -239,8 +239,8 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
 - [x] `bun run db:migrar`, que cria as colunas do ditado e do resumo
 - [x] Conversa, ideias em uma imagem só e estilo guardado, no app com serviços reais
-- [x] Ditado no app, em `https`, com a gravação inteira
-- [ ] Ditado com o texto ao vivo e compartilhamento no celular
+- [x] Ditado com o texto ao vivo, no app com serviços reais
+- [ ] Botão de compartilhar no celular, em `https`
 
 **Antes da Fase 5**
 
