@@ -3,6 +3,7 @@ import {
 	boolean,
 	index,
 	integer,
+	jsonb,
 	pgTable,
 	primaryKey,
 	smallint,
@@ -156,6 +157,8 @@ export const geracoes = pgTable(
 			enum: ["recusado", "indisponivel", "demorou", "falhou"],
 		}),
 		opcoes: smallint("opcoes").notNull(),
+		// Cópia do estilo usado, para o pedido não mudar se ele for editado.
+		estilo: jsonb("estilo").$type<{ nome: string; descricao: string }>(),
 		// Mês em que as imagens foram descontadas do limite, como "2026-12".
 		mes: text("mes").notNull(),
 		custoMicrodolares: integer("custo_microdolares"),
@@ -175,6 +178,54 @@ export const consumoMensal = pgTable(
 			.references(() => user.id, { onDelete: "cascade" }),
 		mes: text("mes").notNull(),
 		imagens: integer("imagens").notNull().default(0),
+		mensagens: integer("mensagens").notNull().default(0),
 	},
 	(tabela) => [primaryKey({ columns: [tabela.usuarioId, tabela.mes] })],
+);
+
+// Cada linha é uma pergunta com a sua resposta.
+export const mensagens = pgTable(
+	"mensagens",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		ambienteId: uuid("ambiente_id")
+			.notNull()
+			.references(() => ambientes.id, { onDelete: "cascade" }),
+		// A foto que a IA estava vendo.
+		fotoId: uuid("foto_id").references(() => imagens.id, {
+			onDelete: "set null",
+		}),
+		pergunta: text("pergunta").notNull(),
+		resposta: text("resposta"),
+		ideias: jsonb("ideias")
+			.$type<{ titulo: string; pedido: string }[]>()
+			.notNull()
+			.default([]),
+		status: text("status", { enum: ["pendente", "pronta", "erro"] })
+			.notNull()
+			.default("pendente"),
+		erro: text("erro", {
+			enum: ["recusado", "indisponivel", "demorou", "falhou"],
+		}),
+		mes: text("mes").notNull(),
+		custoMicrodolares: integer("custo_microdolares"),
+		criadoEm: criadoEm(),
+		atualizadoEm: atualizadoEm(),
+	},
+	(tabela) => [index("mensagens_ambiente_id_idx").on(tabela.ambienteId)],
+);
+
+export const estilos = pgTable(
+	"estilos",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		usuarioId: text("usuario_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		nome: text("nome").notNull(),
+		descricao: text("descricao").notNull(),
+		criadoEm: criadoEm(),
+		atualizadoEm: atualizadoEm(),
+	},
+	(tabela) => [index("estilos_usuario_id_idx").on(tabela.usuarioId)],
 );

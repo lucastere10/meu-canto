@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 5, 29/12/2026. Fases 1, 2 e 3 programadas. Banco, bucket e criação de imagens conferidos com os serviços reais. Falta validar o e-mail do Resend e o celular dela.
+Versão 6, 29/12/2026. Fases 1 a 4 programadas. As Fases 1 a 3 foram usadas de verdade; na Fase 4, falta o teste no celular.
 
 ## 1. O projeto
 
@@ -34,6 +34,7 @@ Todas foram aprovadas em 29/12/2026.
 | Formato | PWA monolítico | Um projeto só, sem loja de aplicativos |
 | IA | OpenAI | Já há crédito e bons resultados de uso |
 | Modelo de imagem | `gpt-image-2.6-flare`, qualidade média | Melhor resultado em 3 fotos reais; levou de 8 a 11 s, contra 18 a 20 s do sunburst |
+| Modelo da conversa | `gpt-6.1-terra` | Nas 3 fotos reais, sempre trouxe ideias prontas para virar imagem; o `gpt-6-luna`, mais barato, falhou em 2 de 3 |
 | Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
 | Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
 | Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
@@ -71,6 +72,14 @@ Regras que evitam problemas:
 - **Sem perda de qualidade em cascata:** cada ajuste envia a versão escolhida e também a foto original como referência.
 - **Fidelidade ao cômodo:** toda instrução pede para manter paredes, janelas, portas e proporções.
 
+### Conversa e estilos
+
+- A IA vê a foto escolhida, relê as 10 últimas perguntas do ambiente e conhece os estilos salvos.
+- Cada ideia já vem com o pedido pronto. "Ver como fica" cria as imagens sem reescrever nada.
+- A pergunta é gravada antes da resposta: se o celular desconectar, a resposta aparece na volta.
+- Um estilo pode nascer de uma versão de que ela gostou, com nome e descrição sugeridos pela IA.
+- O pedido guarda uma cópia do estilo usado, para não mudar se ele for editado ou excluído.
+
 ### Login
 
 O servidor confere a lista de e-mails antes de enviar o código e em cada geração. Para um e-mail fora da lista, a tela mostra a mesma mensagem, sem revelar quem tem acesso. O código expira, tem limite de tentativas, e a sessão é longa.
@@ -86,6 +95,7 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 | `/app/ambientes/:id` | Restrita | Fotos e versões favoritas |
 | `/app/ambientes/:id/fotos/:foto` | Restrita | Pedidos e versões de uma foto |
 | `/app/ambientes/:id/versoes/:versao` | Restrita | Antes e depois, ajuste, favoritar, baixar e compartilhar |
+| `/app/ambientes/:id/conversa` | Restrita | Ideias para o ambiente, com a IA vendo a foto |
 | `/app/estilos` | Restrita | Estilos salvos |
 
 Todo pedido ao servidor é registrado, e o celular relata o que falhou antes de chegar a ele. O formato está no `README.md`.
@@ -100,8 +110,8 @@ As páginas públicas não consultam o banco, para que visitas não acordem o Ne
 | `ambientes` | Nome do cômodo e dono |
 | `imagens` | Original ou gerada, arquivo no bucket, favorita e a imagem que a originou |
 | `geracoes` | Pedido, imagem de base, estilo, status, erro, horários e custo estimado |
-| `consumo_mensal` | Imagens criadas por pessoa em cada mês |
-| `mensagens` | Conversa do ambiente, com ligação opcional a uma geração |
+| `consumo_mensal` | Imagens criadas e mensagens trocadas por pessoa em cada mês |
+| `mensagens` | Pergunta, resposta e ideias, ligadas ao ambiente e à foto vista |
 | `estilos` | Nome e descrição do estilo |
 
 Cada pessoa vê somente os próprios ambientes.
@@ -112,10 +122,12 @@ Cada pessoa vê somente os próprios ambientes.
 |---|---|
 | GPT-Image-2.6 flare, qualidade média | US$ 0,053 a 0,054 por imagem, já com a foto enviada (medido) |
 | 300 imagens por mês | Até cerca de US$ 16 |
+| Conversa com o `gpt-6.1-terra` | Cerca de US$ 0,002 por mensagem (medido) |
+| 500 mensagens por mês | Cerca de US$ 1 |
 | Neon grátis | 5 GB de arquivos, 1 GB de banco e 5 GB de tráfego por mês |
 | Neon pago, se precisar | US$ 0,023 por GB de arquivos por mês |
 
-Cada pedido com 2 opções conta como 2 imagens. A quantidade e o limite mensal por pessoa ficam em variáveis de ambiente. O custo da conversa em texto será medido na Fase 4, e os do Cloud Run e do Resend, na Fase 6.
+Cada pedido com 2 opções conta como 2 imagens. A quantidade e o limite mensal por pessoa ficam em variáveis de ambiente. Os custos do Cloud Run e do Resend serão medidos na Fase 6.
 
 ## 5. Plano de desenvolvimento
 

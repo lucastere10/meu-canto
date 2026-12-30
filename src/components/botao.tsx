@@ -12,6 +12,9 @@ export const estilos = {
 export const estiloLink =
 	"inline-flex min-h-12 items-center gap-2 font-semibold text-linha underline decoration-linha-suave/60 decoration-2 underline-offset-[6px] hover:decoration-mostarda";
 
+export const estiloOpcao =
+	"min-h-12 rounded-canto bg-feltro px-4 py-2 text-left font-semibold transition-colors duration-150 hover:bg-feltro-claro aria-pressed:bg-linha aria-pressed:text-tinta";
+
 export const estiloCampo =
 	"min-h-[3.75rem] w-full rounded-canto border-2 border-transparent bg-linha px-4 text-xl text-tinta caret-tinta placeholder:text-tinta/70";
 

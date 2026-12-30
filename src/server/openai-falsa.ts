@@ -10,16 +10,67 @@ type Corpo = {
 
 type Resposta = { status: number; code?: string; type?: string };
 
+type CorpoDeTexto = {
+	model: string;
+	instructions: string;
+	input: { role: string; content: unknown }[];
+	text: { format: { name: string } };
+	store: boolean;
+};
+
+function responderTexto(corpo: CorpoDeTexto) {
+	const conteudo =
+		corpo.text.format.name === "estilo"
+			? {
+					nome: "Praia clara",
+					descricao:
+						"Tons de areia e branco, linho, madeira clara e luz quente.",
+				}
+			: {
+					resposta:
+						"A sala já tem uma boa luz da janela e um sofá grande. Dá para deixar tudo mais acolhedor com tecidos e plantas, sem trocar os móveis.",
+					ideias: [
+						{
+							titulo: "Tapete e manta",
+							pedido:
+								"Coloque um tapete grande bege na frente do sofá e uma manta de tricô creme no encosto.",
+						},
+						{
+							titulo: "Canto verde",
+							pedido:
+								"Coloque uma planta alta em vaso de barro no chão, ao lado da janela.",
+						},
+					],
+				};
+	return Response.json({
+		status: "completed",
+		output: [
+			{
+				type: "message",
+				content: [{ type: "output_text", text: JSON.stringify(conteudo) }],
+			},
+		],
+		usage: {
+			input_tokens: 1000,
+			input_tokens_details: { cached_tokens: 200 },
+			output_tokens: 300,
+		},
+	});
+}
+
 export function criarOpenAIFalsa(porta = 0) {
 	const pedidos: Corpo[] = [];
+	const conversas: CorpoDeTexto[] = [];
 	const situacao = { demora: 0, falhas: [] as Resposta[] };
 
 	const servidor = Bun.serve({
 		port: porta,
 		idleTimeout: 60,
 		async fetch(request) {
-			const corpo = (await request.json()) as Corpo;
-			pedidos.push(corpo);
+			const ehTexto = new URL(request.url).pathname.endsWith("/responses");
+			const recebido = await request.json();
+			if (ehTexto) conversas.push(recebido);
+			else pedidos.push(recebido);
 			await Bun.sleep(situacao.demora);
 
 			const falha = situacao.falhas.shift();
@@ -31,6 +82,9 @@ export function criarOpenAIFalsa(porta = 0) {
 				);
 			}
 
+			if (ehTexto) return responderTexto(recebido);
+
+			const corpo = recebido as Corpo;
 			const [largura, altura] = corpo.size.split("x").map(Number);
 			const entrada = Buffer.from(
 				corpo.images[0].image_url.split(",")[1],
@@ -57,6 +111,7 @@ export function criarOpenAIFalsa(porta = 0) {
 
 	return {
 		pedidos,
+		conversas,
 		situacao,
 		encerrar: () => servidor.stop(true),
 		config: {

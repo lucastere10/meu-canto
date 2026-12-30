@@ -133,6 +133,12 @@ Seis tecidos que diferem na trama, e não só na cor. Durante o envio, o tecido 
 ### Antes e depois
 As duas imagens sobrepostas, com uma linha clara e um puxador de 56px. Por cima há um controle deslizante nativo, que atende dedo, mouse e teclado. As etiquetas somem quando a divisão chega perto delas.
 
+### Conversa
+A pergunta fica à direita, em Linha com texto em Tinta. A resposta é texto corrido, sem balão. Cada ideia é um cartão em Feltro com título, pedido e o botão secundário "Ver como fica". O único botão em mostarda é o de enviar.
+
+### Opções
+Botões de 48px em Feltro para sugestões e estilos. O escolhido fica em Linha com texto em Tinta.
+
 ### Pedido
 Cartão em Feltro com o texto do pedido, o andamento ou o erro e as opções lado a lado. O coração marca a favorita.
 

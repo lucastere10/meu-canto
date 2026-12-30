@@ -11,6 +11,7 @@ export const contarVersoes = (total: number) =>
 export const MENSAGEM_DE_RECUSA = {
 	limite: "As imagens deste mês acabaram. No dia 1º você pode criar mais.",
 	nao_encontrada: "Esta foto não existe mais.",
+	estilo_nao_encontrado: "Este estilo não existe mais. Escolha outro.",
 	indisponivel:
 		"A criação de imagens está fora do ar. Avise quem cuida do aplicativo.",
 };
@@ -20,6 +21,15 @@ export const MENSAGEM_DE_ERRO = {
 	indisponivel: MENSAGEM_DE_RECUSA.indisponivel,
 	demorou: "Demorou mais do que devia e parou. Tente de novo.",
 	falhou: "As opções não ficaram prontas. Tente de novo.",
+};
+
+export const MENSAGEM_DE_CONVERSA = {
+	limite: "As mensagens deste mês acabaram. No dia 1º a conversa volta.",
+	nao_encontrada: "Esta foto não existe mais. Escolha outra.",
+	recusado: "Não consigo ajudar com esta pergunta. Tente de outro jeito.",
+	indisponivel: "A conversa está fora do ar. Avise quem cuida do aplicativo.",
+	demorou: "A resposta demorou demais e parou. Tente de novo.",
+	falhou: "A resposta não chegou. Tente de novo.",
 };
 
 export const nomeDoArquivo = (ambiente: string) =>

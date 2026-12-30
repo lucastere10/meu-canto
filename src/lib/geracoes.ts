@@ -32,10 +32,13 @@ function podeGerar() {
 export const pedirGeracaoFn = createServerFn({ method: "POST" })
 	.middleware([exigirUsuario])
 	.validator(
-		z.object({
-			baseId: z.uuid(),
-			pedido: z.string().trim().min(1).max(TAMANHO_DO_PEDIDO),
-		}),
+		z
+			.object({
+				baseId: z.uuid(),
+				pedido: z.string().trim().max(TAMANHO_DO_PEDIDO),
+				estiloId: z.uuid().optional(),
+			})
+			.refine(({ pedido, estiloId }) => pedido || estiloId),
 	)
 	.handler(async ({ context, data }) => {
 		if (!podeGerar()) return { ok: false, motivo: "indisponivel" } as const;

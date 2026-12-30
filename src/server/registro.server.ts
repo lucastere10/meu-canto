@@ -235,6 +235,8 @@ export async function acompanharPedido<T extends { response: Response }>(
 		const { pathname } = new URL(request.url);
 		const ms = Math.round(performance.now() - inicio);
 		const ehFuncao = pathname.startsWith("/_serverFn/");
+		// Esperar a IA é normal. O que interessa é a demora do resto.
+		const demora = ms - (pedido.medidas.get("openai")?.ms ?? 0);
 		const alvo =
 			ehFuncao && pedido.funcoes.size > 0
 				? [...pedido.funcoes].join(",")
@@ -249,7 +251,10 @@ export async function acompanharPedido<T extends { response: Response }>(
 			(typeof status === "number" && status >= 500)
 		)
 			saida.erro(evento, campos, pedido.erro);
-		else if ((typeof status === "number" && status >= 400) || ms > LENTO_EM_MS)
+		else if (
+			(typeof status === "number" && status >= 400) ||
+			demora > LENTO_EM_MS
+		)
 			saida.aviso(evento, campos);
 		// Fotos e relatos do celular são muitos e só interessam ao investigar.
 		else if (/^\/api\/(fotos|telemetria)/.test(pathname))

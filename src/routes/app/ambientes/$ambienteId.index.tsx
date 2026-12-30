@@ -1,8 +1,9 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Botao, estiloLink } from "../../../components/botao";
+import { Botao, estiloLink, estilos } from "../../../components/botao";
 import { EscolherFoto } from "../../../components/escolher-foto";
+import { IconeConversa } from "../../../components/icones";
 import { Amostra, FaixaDeEnvio } from "../../../components/tecido";
 import { Tela, Voltar } from "../../../components/tela";
 import { consultaAmbiente } from "../../../lib/ambientes";
@@ -62,6 +63,16 @@ function PaginaDoAmbiente() {
 							{ambiente.nome}
 						</h1>
 					</div>
+					{ambiente.fotos.length > 0 && (
+						<Link
+							to="/app/ambientes/$ambienteId/conversa"
+							params={{ ambienteId }}
+							className={`${estilos.secundario} mb-6 w-full sm:w-auto`}
+						>
+							<IconeConversa />
+							Pedir ideias
+						</Link>
+					)}
 				</header>
 			}
 			acoes={<EscolherFoto ambienteId={ambienteId} />}

@@ -56,6 +56,20 @@ export const IconeBaixar = () => (
 	</Icone>
 );
 
+export const IconeConversa = () => (
+	<Icone>
+		<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+		<path d="M7.5 9.5h9M7.5 13h5.5" />
+	</Icone>
+);
+
+export const IconeEstilo = () => (
+	<Icone>
+		<rect x="4" y="4" width="16" height="16" rx="1" />
+		<path d="M4 9.5c2.7-2.5 5.3 2.5 8 0s5.3 2.5 8 0M4 15c2.7-2.5 5.3 2.5 8 0s5.3 2.5 8 0" />
+	</Icone>
+);
+
 export const IconeVoltar = () => (
 	<Icone>
 		<path d="M19 12H5M11 6l-6 6 6 6" />

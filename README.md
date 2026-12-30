@@ -40,6 +40,7 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `banco`, `bucket` e `email`: quantas chamadas e quanto tempo em cada serviço.
 - `pedido`: o mesmo em todas as linhas de um pedido.
 - `sessao`: a mesma visita, tanto no servidor quanto no celular.
+- `perguntarFn` e `descreverEstiloFn`: a conversa e os estilos, com `tokens` de entrada e saída e `custo_usd`. O texto das perguntas nunca é registrado.
 - `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
 

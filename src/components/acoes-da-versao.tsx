@@ -1,9 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { consultaVersao, marcarFavoritaFn } from "../lib/geracoes";
 import { enderecoDaFoto, nomeDoArquivo } from "../lib/texto";
-import { IconeBaixar, IconeCompartilhar, IconeCoracao } from "./icones";
+import { estiloLink } from "./botao";
+import {
+	IconeBaixar,
+	IconeCompartilhar,
+	IconeCoracao,
+	IconeEstilo,
+} from "./icones";
 
 const estilo =
 	"flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-canto bg-feltro px-2 py-2 text-[1.0625rem] font-semibold transition-colors duration-150 hover:bg-feltro-claro active:bg-feltro-claro disabled:opacity-60";
@@ -66,7 +73,7 @@ export function AcoesDaVersao({
 
 	return (
 		<div>
-			<div className="flex gap-2.5">
+			<div className="grid auto-cols-fr grid-flow-col gap-2.5">
 				<button
 					type="button"
 					aria-pressed={favorita}
@@ -87,6 +94,14 @@ export function AcoesDaVersao({
 					Baixar
 				</a>
 			</div>
+			<Link
+				to="/app/estilos/novo"
+				search={{ versao: versaoId }}
+				className={`${estiloLink} mt-3`}
+			>
+				<IconeEstilo />
+				Guardar este estilo para usar de novo
+			</Link>
 			<p role="alert" className="mt-3 text-aviso empty:hidden">
 				{erro}
 			</p>

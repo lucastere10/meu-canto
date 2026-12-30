@@ -34,6 +34,11 @@ export function PedidoDeFoto({
 					{geracao.ehAjuste && "Ajuste: "}
 					{geracao.pedido}
 				</p>
+				{geracao.estilo && !geracao.pedido.includes(geracao.estilo) && (
+					<p className="text-[1.0625rem] text-linha-suave">
+						Com o estilo {geracao.estilo}
+					</p>
+				)}
 			</div>
 
 			{emAndamento(geracao.status) && (
