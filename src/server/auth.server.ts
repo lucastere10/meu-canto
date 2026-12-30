@@ -125,22 +125,21 @@ export async function lerUsuario(
 	auth: Auth,
 	emailsAutorizados: ReadonlySet<string>,
 	cabecalhos: Headers,
+	repassarCookies: (cookies: string[]) => void,
 ) {
-	const sessao = await auth.api.getSession({ headers: cabecalhos });
+	const { response: sessao, headers } = await auth.api.getSession({
+		headers: cabecalhos,
+		returnHeaders: true,
+	});
+	// A biblioteca renova o cache e a validade da sessão por cookies. Fora das
+	// rotas dela, quem chama precisa entregá-los ao navegador.
+	const renovados = headers.getSetCookie();
+	if (renovados.length > 0) repassarCookies(renovados);
+
 	if (!sessao || !emailsAutorizados.has(sessao.user.email.toLowerCase())) {
 		return null;
 	}
 	return { id: sessao.user.id, email: sessao.user.email };
-}
-
-export async function lerUsuarioDaSessao(cabecalhos: Headers) {
-	const usuario = await lerUsuario(
-		obterAuth(),
-		obterEnv().EMAILS_AUTORIZADOS,
-		cabecalhos,
-	);
-	anotar({ usuario: usuario?.id });
-	return usuario;
 }
 
 // A resposta de erro traz um código que explica a recusa, como INVALID_OTP.
