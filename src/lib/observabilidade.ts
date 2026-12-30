@@ -5,6 +5,7 @@ import {
 	anotar,
 	anotarErro,
 	anotarFuncao,
+	erroParaFora,
 } from "../server/registro.server";
 
 // Uma linha para cada pedido que chega ao servidor.
@@ -21,7 +22,10 @@ export const registrarFuncao = createMiddleware({ type: "function" }).server(
 		} catch (erro) {
 			if (isRedirect(erro)) anotar({ resultado: "sem acesso" });
 			else if (isNotFound(erro)) anotar({ resultado: "não encontrado" });
-			else anotarErro(erro);
+			else {
+				anotarErro(erro);
+				throw erroParaFora();
+			}
 			throw erro;
 		}
 	},
