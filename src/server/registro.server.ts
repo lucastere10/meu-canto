@@ -185,8 +185,8 @@ export const registrar = criarRegistrador({
 // Acompanhamento de cada pedido
 
 const LENTO_EM_MS = 2000;
-// Criar uma imagem leva até uns dois minutos. Só além disso é lento.
-const LENTO_POR_TIPO: Record<string, number> = { openai: 150_000 };
+// Criar uma imagem levou de 8 a 11 segundos nos testes com fotos reais.
+const LENTO_POR_TIPO: Record<string, number> = { openai: 60_000 };
 
 const ehCancelamento = (erro: unknown) =>
 	(erro as { name?: unknown } | null)?.name === "AbortError";

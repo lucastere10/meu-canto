@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 4, 29/12/2026. Fases 1, 2 e 3 programadas. Banco e bucket reais do Neon conferidos na Fase 2. Falta validar o e-mail do Resend, a criação de imagens com a OpenAI real e o celular dela.
+Versão 5, 29/12/2026. Fases 1, 2 e 3 programadas. Banco, bucket e criação de imagens conferidos com os serviços reais. Falta validar o e-mail do Resend e o celular dela.
 
 ## 1. O projeto
 
@@ -33,6 +33,7 @@ Todas foram aprovadas em 29/12/2026.
 |---|---|---|
 | Formato | PWA monolítico | Um projeto só, sem loja de aplicativos |
 | IA | OpenAI | Já há crédito e bons resultados de uso |
+| Modelo de imagem | `gpt-image-2.6-flare`, qualidade média | Melhor resultado em 3 fotos reais; levou de 8 a 11 s, contra 18 a 20 s do sunburst |
 | Banco e arquivos | Neon (Postgres e Object Storage) | Os dois no mesmo lugar, com plano grátis |
 | Runtime | Bun | Leve; a versão 1.4.5 já está instalada |
 | Login | Código de 6 dígitos por e-mail | No iPhone, um link abriria o Safari, e não o app instalado |
@@ -109,8 +110,8 @@ Cada pessoa vê somente os próprios ambientes.
 
 | Item | Valor de referência |
 |---|---|
-| GPT-Image-2.6, qualidade média | US$ 0,034 a 0,043 por imagem, mais a foto enviada |
-| 300 imagens por mês | Cerca de US$ 10 a 13, mais as fotos enviadas |
+| GPT-Image-2.6 flare, qualidade média | US$ 0,053 a 0,054 por imagem, já com a foto enviada (medido) |
+| 300 imagens por mês | Até cerca de US$ 16 |
 | Neon grátis | 5 GB de arquivos, 1 GB de banco e 5 GB de tráfego por mês |
 | Neon pago, se precisar | US$ 0,023 por GB de arquivos por mês |
 
@@ -197,8 +198,8 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
 **Para validar a Fase 3**
 
-- [ ] Chave da OpenAI no `.env` e `bun run db:migrar`, que cria as tabelas da Fase 3
-- [ ] De 5 a 10 fotos reais em `fotos-de-teste/`, com pedidos que ela faria, e `bun run imagens:comparar`
+- [x] Chave da OpenAI no `.env` e `bun run db:migrar`, que cria as tabelas da Fase 3
+- [x] Fotos reais em `fotos-de-teste/` e `bun run imagens:comparar` (feito com 3 fotos)
 - [ ] Limite mensal de imagens; sugiro 300 por pessoa
 
 **Antes da Fase 5**

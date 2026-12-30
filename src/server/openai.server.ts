@@ -8,10 +8,11 @@ const esquema = z.object({
 		.string()
 		.optional()
 		.transform((valor) => valor || "https://api.openai.com/v1"),
+	// Escolhido na comparação com fotos reais, em 29/12/2026.
 	MODELO_DE_IMAGEM: z
 		.string()
 		.optional()
-		.transform((valor) => valor || "gpt-image-2.6-sunburst"),
+		.transform((valor) => valor || "gpt-image-2.6-flare"),
 	QUALIDADE_DE_IMAGEM: z
 		.enum(["", "low", "medium", "high", "xhigh", "max"])
 		.optional()

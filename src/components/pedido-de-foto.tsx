@@ -43,8 +43,8 @@ export function PedidoDeFoto({
 						rotulo="Criando as opções"
 					/>
 					<p className="px-3.5 py-3">
-						Criando as opções. Costuma levar até dois minutos. Pode sair daqui:
-						elas ficam guardadas.
+						Criando as opções. Costuma levar menos de um minuto. Pode sair
+						daqui: elas ficam guardadas.
 					</p>
 				</>
 			)}
