@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 3, 29/12/2026. Fases 1 e 2 programadas e testadas com banco e bucket simulados; falta validar com o Neon e o Resend reais.
+Versão 3, 29/12/2026. Fases 1 e 2 programadas e testadas com banco e bucket simulados; banco e bucket reais do Neon conferidos; falta validar o e-mail do Resend e o celular dela.
 
 ## 1. O projeto
 
@@ -47,6 +47,7 @@ Todas foram aprovadas em 29/12/2026.
 | Fila em produção | Cloud Tasks, em vez de pg-boss | O pg-boss consulta o banco sem parar e exige processo sempre ligado |
 | Região do Neon | Ohio (`aws-us-east-2`) | Tem storage e fica perto de `us-central1`; São Paulo ainda não tem storage |
 | Organização | Por ambiente, e não por conversa | Mais fácil de achar as imagens depois |
+| Registros | Linhas estruturadas, sem ferramenta externa por ora | Servem ao terminal, ao Cloud Logging e ao Grafana, se ele entrar |
 
 O contra do TanStack Start é ser recente, com menos exemplos prontos.
 
@@ -82,6 +83,8 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 | `/app` | Restrita | Lista de ambientes; é onde o PWA instalado abre |
 | `/app/ambientes/:id` | Restrita | Fotos, versões, conversa e pedidos |
 | `/app/estilos` | Restrita | Estilos salvos |
+
+Todo pedido ao servidor é registrado, e o celular relata o que falhou antes de chegar a ele. O formato está no `README.md`.
 
 As páginas públicas não consultam o banco, para que visitas não acordem o Neon. O contato tem campo armadilha e limite de envios contra spam.
 
@@ -163,6 +166,8 @@ Ao fim desta fase, o app já resolve o problema principal. É o melhor momento p
 - Conta de serviço, segredos e fila do Cloud Tasks
 - Cloud Build ligado ao GitHub pessoal, com CI/CD
 - Branch do Neon separada para homologação
+- Registros: ligar o `pedido` ao rastro do Cloud Logging e decidir sobre o Grafana
+- Informar ao Better Auth o proxy do Cloud Run; sem isso, o limite de tentativas de login é compartilhado entre todos
 - Instalação do PWA testada no celular dela
 
 Esta fase será detalhada com as suas regras de conta de serviço e triggers.

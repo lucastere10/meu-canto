@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import type { Env } from "./env.server";
+import { mascararEmail, medir, registrar } from "./registro.server";
 
 export async function enviarCodigo(
 	env: Pick<Env, "NODE_ENV" | "RESEND_API_KEY" | "EMAIL_REMETENTE">,
@@ -15,7 +16,8 @@ export async function enviarCodigo(
 		return;
 	}
 
-	const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
+	const resend = new Resend(env.RESEND_API_KEY);
+	const mensagem = {
 		from: env.EMAIL_REMETENTE,
 		to: email,
 		subject: `${codigo} é o seu código do Meu Canto`,
@@ -30,8 +32,16 @@ export async function enviarCodigo(
 <p>Ele vale por ${validadeEmMinutos} minutos.</p>
 <p style="font-size:15px;color:#6b625a">Se você não pediu este código, pode ignorar este e-mail.</p>
 </div>`,
-	});
+	};
 
-	// O Resend devolve o erro em vez de lançá-lo.
-	if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
+	await medir("email", "enviar código", async () => {
+		const { data, error } = await resend.emails.send(mensagem);
+		// O Resend devolve o erro em vez de lançá-lo.
+		if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
+		registrar.info("email.enviado", {
+			para: mascararEmail(email),
+			// Com este número, dá para achar a entrega no painel do Resend.
+			resend_id: data?.id,
+		});
+	});
 }

@@ -3,6 +3,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Armazenamento } from "./armazenamento.server";
 import type * as esquema from "./db/esquema.server";
 import { ambientes, imagens } from "./db/esquema.server";
+import { registrar } from "./registro.server";
 
 // Aceita tanto o Postgres real quanto o usado nos testes.
 type Banco = PgDatabase<PgQueryResultHKT, typeof esquema>;
@@ -210,6 +211,7 @@ export async function confirmarEnvio(
 		armazenamento.ehJpegValido(usuarioId, imagemId, "miniatura"),
 	]);
 	if (!original || !miniatura) {
+		registrar.aviso("foto.recusada", { imagemId, original, miniatura });
 		await excluirFoto(banco, armazenamento, usuarioId, imagemId);
 		return false;
 	}
