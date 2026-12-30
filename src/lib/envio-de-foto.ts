@@ -1,4 +1,5 @@
 import { confirmarEnvioFn, iniciarEnvioFn } from "./ambientes";
+import { mensagemDe, relatar } from "./telemetria";
 
 const LADO_ORIGINAL = 2048;
 const LADO_MINIATURA = 800;
@@ -83,7 +84,38 @@ export async function enviarFoto(
 	arquivo: File,
 	aoAvancar: (fracao: number) => void,
 ) {
+	const inicio = performance.now();
+	const andamento = { etapa: "preparar", kb: Math.round(arquivo.size / 1024) };
+	try {
+		const imagemId = await executarEnvio(
+			ambienteId,
+			arquivo,
+			aoAvancar,
+			andamento,
+		);
+		relatar("envio.concluido", {
+			alvo: imagemId,
+			kb: andamento.kb,
+			ms: Math.round(performance.now() - inicio),
+		});
+	} catch (erro) {
+		relatar("envio.falhou", {
+			...andamento,
+			ms: Math.round(performance.now() - inicio),
+			mensagem: mensagemDe(erro),
+		});
+		throw erro;
+	}
+}
+
+async function executarEnvio(
+	ambienteId: string,
+	arquivo: File,
+	aoAvancar: (fracao: number) => void,
+	andamento: { etapa: string; kb: number },
+) {
 	const { original, miniatura } = await prepararFoto(arquivo);
+	andamento.etapa = "pedir endereço";
 	const envio = await iniciarEnvioFn({
 		data: {
 			ambienteId,
@@ -94,6 +126,8 @@ export async function enviarFoto(
 	if (!envio) throw new Error("Ambiente não encontrado");
 
 	const total = original.arquivo.size + miniatura.arquivo.size;
+	andamento.kb = Math.round(total / 1024);
+	andamento.etapa = "enviar ao bucket";
 	await enviarArquivo(envio.urls.miniatura, miniatura.arquivo, (enviados) =>
 		aoAvancar(enviados / total),
 	);
@@ -101,6 +135,7 @@ export async function enviarFoto(
 		aoAvancar((miniatura.arquivo.size + enviados) / total),
 	);
 
+	andamento.etapa = "confirmar";
 	const confirmada = await confirmarEnvioFn({
 		data: { imagemId: envio.imagemId },
 	});

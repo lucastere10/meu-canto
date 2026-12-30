@@ -131,7 +131,6 @@ async function enviar(queryClient: QueryClient, envio: Envio) {
 			mudarEnvio(envio.id, { fracao }),
 		);
 	} catch (motivo) {
-		console.error(motivo);
 		mudarEnvio(envio.id, { estado: "erro", erro: explicarErro(motivo) });
 		return;
 	}

@@ -26,8 +26,34 @@ Sem `RESEND_API_KEY`, o código de acesso aparece no terminal em vez de ir por e
 | `bun run db:migrar` | Aplica as migrações no banco do `.env` |
 | `bun run fotos:conferir` | Testa o bucket do `.env`: envio, leitura, privacidade e exclusão |
 
+## Ver o que está acontecendo
+
+Cada pedido que chega ao servidor vira uma linha no terminal:
+
+```text
+21:06:37 INFO  POST confirmarEnvioFn status=200 ms=7 banco=2x/2ms bucket=2x/3ms sessao=6go9m1e4 usuario=FR8FPwWV pedido=3feb9aa9
+21:06:30 AVISO POST /api/auth/sign-in/email-otp status=400 ms=24 motivo=INVALID_OTP pedido=39a0f5a6
+21:06:48 AVISO celular chamada.nao_saiu alvo=iniciarEnvioFn mensagem=TypeError: Failed to fetch atraso_s=6 sessao=6go9m1e4
+```
+
+- `banco`, `bucket` e `email`: quantas chamadas e quanto tempo em cada serviço.
+- `pedido`: o mesmo em todas as linhas de um pedido.
+- `sessao`: a mesma visita, tanto no servidor quanto no celular.
+- Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
+
+| Nível | Quando aparece |
+|---|---|
+| `ERRO` | O servidor falhou, ou banco, bucket ou e-mail falharam |
+| `AVISO` | Pedido recusado, demora acima do normal ou problema no celular |
+| `INFO` | Pedido atendido |
+| `DEBUG` | Fotos exibidas e recebimento dos relatos |
+
+Para ver menos, use `NIVEL_DE_LOG=aviso` no `.env`. Em produção, cada linha sai em JSON, no formato do Cloud Logging.
+
+Ao registrar algo novo, use `src/server/registro.server.ts` e nunca inclua códigos de acesso, e-mails completos, nomes de ambientes ou URLs assinadas.
+
 ## Onde fica cada coisa
 
 - `src/routes`: páginas e rotas de API
-- `src/server`: código que só roda no servidor (login, banco, fotos, e-mail)
+- `src/server`: código que só roda no servidor (login, banco, fotos, e-mail, registros)
 - `drizzle`: migrações do banco
