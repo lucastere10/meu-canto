@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 8, 30/12/2026. Fases 1 a 5 programadas. As Fases 1 a 4 foram usadas de verdade; na Fase 5, faltam o contato real e o seu teste.
+Versão 8, 30/12/2026. Fases 1 a 5 programadas. Todas foram usadas de verdade; na Fase 5, falta confirmar que um contato chega ao e-mail.
 
 ## 1. O projeto
 
