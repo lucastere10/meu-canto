@@ -2,18 +2,19 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { criarAoVivo } from "../lib/ao-vivo";
 import { embalarFala, juntarFala, lerAudio } from "../lib/ditado";
 import * as esquema from "./db/esquema.server";
-import { ditar } from "./ditado.server";
+import { abrirDitado, ditar } from "./ditado.server";
 import { esquemaDeAcesso } from "./openai-chamada.server";
 import { criarOpenAIFalsa } from "./openai-falsa";
-import { criarTranscritor } from "./openai-voz.server";
+import { criarIADeVoz } from "./openai-voz.server";
 import { acompanharPedido, criarRegistrador } from "./registro.server";
 
 const banco = drizzle(new PGlite(), { schema: esquema });
 await migrate(banco, { migrationsFolder: "drizzle" });
 const openai = criarOpenAIFalsa();
-const transcrever = criarTranscritor(esquemaDeAcesso.parse(openai.config), {
+const ia = criarIADeVoz(esquemaDeAcesso.parse(openai.config), {
 	limite: 2000,
 	pausa: 1,
 });
@@ -26,6 +27,9 @@ beforeEach(async () => {
 	openai.ditados.length = 0;
 	openai.situacao.falhas = [];
 	openai.situacao.fala = FALA;
+	openai.situacao.caiApos = Number.POSITIVE_INFINITY;
+	openai.aoVivo.sessoes.length = 0;
+	openai.aoVivo.blocos = 0;
 	await banco.delete(esquema.user);
 	await banco
 		.insert(esquema.user)
@@ -39,12 +43,12 @@ const audioDoCelular = (tipo = "audio/webm;codecs=opus", tamanho = 2000) =>
 	receber(embalarFala(new Blob([new Uint8Array(tamanho)], { type: tipo })));
 
 const ditarAgora = async (limite = 5) =>
-	ditar(banco, transcrever, MAE, lerAudio(await audioDoCelular()), limite);
+	ditar(banco, ia, MAE, lerAudio(await audioDoCelular()), limite);
 
 const usados = async () =>
 	(await banco.select().from(esquema.consumoMensal))[0]?.ditados ?? 0;
 
-describe("ditado", () => {
+describe("gravação inteira", () => {
 	test("a fala vira texto, e a OpenAI sabe o formato e o idioma", async () => {
 		expect(await ditarAgora()).toEqual({ ok: true, texto: FALA });
 		expect(await usados()).toBe(1);
@@ -107,15 +111,79 @@ describe("ditado", () => {
 	});
 });
 
+describe("ao vivo", () => {
+	const bloco = new Int16Array(2400);
+
+	async function acesso(limite = 5) {
+		const aberto = await abrirDitado(banco, ia, MAE, limite);
+		if (!aberto.ok) throw new Error(aberto.motivo);
+		return aberto.acesso;
+	}
+
+	test("o celular recebe uma chave temporária, nunca a nossa", async () => {
+		const { endereco, segredo } = await acesso();
+		expect(endereco).toMatch(/^ws:.+\/realtime\?intent=transcription$/);
+		expect(segredo).toBe("ek_teste");
+		expect(openai.aoVivo.sessoes).toMatchObject([
+			{
+				expires_after: { seconds: 60 },
+				session: {
+					audio: {
+						input: { transcription: { model: "gpt-live-transcribe" } },
+					},
+				},
+			},
+		]);
+		expect(await usados()).toBe(1);
+	});
+
+	test("o texto cresce durante a fala, e nada se perde antes de conectar", async () => {
+		const parciais: string[] = [];
+		const aoVivo = criarAoVivo((texto) => parciais.push(texto));
+		// Ela já está falando enquanto a conexão abre.
+		for (let i = 0; i < 5; i++) aoVivo.enviar(bloco);
+		aoVivo.conectar(await acesso());
+		for (let i = 0; i < 5; i++) aoVivo.enviar(bloco);
+		expect(await aoVivo.terminar()).toBe(FALA);
+		expect(openai.aoVivo.blocos).toBe(10);
+		expect(parciais.slice(0, 3)).toEqual([
+			"Quero",
+			"Quero uma",
+			"Quero uma parede",
+		]);
+	});
+
+	test("se a conexão cai, avisa para usar a gravação", async () => {
+		openai.situacao.caiApos = 2;
+		const aoVivo = criarAoVivo(() => {});
+		aoVivo.conectar(await acesso());
+		for (let i = 0; i < 6; i++) aoVivo.enviar(bloco);
+		await expect(aoVivo.terminar()).rejects.toThrow("conexão caiu");
+	});
+
+	test("respeita o limite e devolve o que a OpenAI não atendeu", async () => {
+		openai.situacao.falhas = [{ status: 500 }, { status: 500 }];
+		expect(await abrirDitado(banco, ia, MAE, 1)).toEqual({
+			ok: false,
+			motivo: "falhou",
+		});
+		await acesso(1);
+		expect(await abrirDitado(banco, ia, MAE, 1)).toEqual({
+			ok: false,
+			motivo: "limite",
+		});
+	});
+});
+
 test("só aceita áudio dos formatos que os celulares gravam", async () => {
 	const ler = async (tipo: string, tamanho?: number) =>
 		lerAudio(await audioDoCelular(tipo, tamanho)).name;
 	expect(await ler("audio/webm;codecs=opus")).toBe("fala.webm");
 	expect(await ler("audio/mp4")).toBe("fala.mp4");
 	expect(await ler("audio/ogg; codecs=opus")).toBe("fala.ogg");
-	expect(ler("text/html")).rejects.toThrow();
-	expect(ler("audio/webm", 0)).rejects.toThrow();
-	expect(ler("audio/webm", 5 * 1024 * 1024)).rejects.toThrow();
+	await expect(ler("text/html")).rejects.toThrow();
+	await expect(ler("audio/webm", 0)).rejects.toThrow();
+	await expect(ler("audio/webm", 5 * 1024 * 1024)).rejects.toThrow();
 	expect(() => lerAudio(new FormData())).toThrow();
 	expect(() => lerAudio({ audio: "x" })).toThrow();
 });

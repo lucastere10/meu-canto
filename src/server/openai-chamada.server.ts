@@ -47,12 +47,13 @@ export type Tempos = { limite: number; pausa: number };
 export async function chamarOpenAI(
 	acesso: Acesso,
 	caminho: string,
-	corpo: FormData | ({ model: string } & Record<string, unknown>),
+	// Só para os registros.
+	modelo: string,
+	corpo: FormData | Record<string, unknown>,
 	{ limite, pausa }: Tempos,
 ): Promise<unknown> {
 	const ehFormulario = corpo instanceof FormData;
 	const conteudo = ehFormulario ? corpo : JSON.stringify(corpo);
-	const modelo = ehFormulario ? String(corpo.get("model")) : corpo.model;
 	const sinal = AbortSignal.timeout(limite);
 
 	const tentar = () =>

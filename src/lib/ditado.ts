@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { obterBanco } from "../server/db/conexao.server";
-import { ditar } from "../server/ditado.server";
+import { abrirDitado, ditar } from "../server/ditado.server";
 import { lerLimites } from "../server/limites.server";
-import { obterTranscritor } from "../server/openai-voz.server";
+import { obterIADeVoz } from "../server/openai-voz.server";
 import { exigirUsuario } from "./sessao";
 
 // Um minuto de fala fica bem abaixo disso, mesmo nos celulares que gravam em
@@ -29,15 +29,28 @@ const esquemaDoAudio = z
 export const lerAudio = (dados: unknown) =>
 	esquemaDoAudio.parse(dados instanceof FormData ? dados.get("audio") : null);
 
+export const abrirDitadoFn = createServerFn({ method: "POST" })
+	.middleware([exigirUsuario])
+	.handler(async ({ context }) => {
+		const ia = obterIADeVoz();
+		if (!ia) return { ok: false, motivo: "indisponivel" } as const;
+		return abrirDitado(
+			obterBanco(),
+			ia,
+			context.usuarioId,
+			lerLimites(process.env).ditados,
+		);
+	});
+
 export const ditarFn = createServerFn({ method: "POST" })
 	.middleware([exigirUsuario])
 	.validator((dados: FormData) => lerAudio(dados))
 	.handler(async ({ context, data: audio }) => {
-		const transcrever = obterTranscritor();
-		if (!transcrever) return { ok: false, motivo: "indisponivel" } as const;
+		const ia = obterIADeVoz();
+		if (!ia) return { ok: false, motivo: "indisponivel" } as const;
 		return ditar(
 			obterBanco(),
-			transcrever,
+			ia,
 			context.usuarioId,
 			audio,
 			lerLimites(process.env).ditados,

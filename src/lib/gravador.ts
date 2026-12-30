@@ -50,9 +50,11 @@ async function pedirMicrofone() {
 		return await navigator.mediaDevices.getUserMedia({
 			audio: {
 				channelCount: 1,
-				echoCancellation: true,
-				noiseSuppression: true,
 				autoGainControl: true,
+				// Estes filtros deformam a voz: com eles, "luz" virou "blusa" em
+				// quase todos os testes. A transcrição lida melhor com o som puro.
+				echoCancellation: false,
+				noiseSuppression: false,
 			},
 		});
 	} catch (erro) {
@@ -64,12 +66,35 @@ async function pedirMicrofone() {
 	}
 }
 
-// Se o navegador não deixar medir, a gravação segue sem a faixa se mexer.
-function medirVolume(fluxo: MediaStream) {
-	const contexto = new AudioContext();
+type AoGravar = (bloco: Int16Array) => void;
+
+// Abre o som do microfone na frequência da transcrição ao vivo. Se o navegador
+// não aceitar, a gravação segue sem o texto aparecer durante a fala.
+async function abrirSom(fluxo: MediaStream, aoGravar: AoGravar) {
+	let contexto = new AudioContext({ sampleRate: 24_000 });
+	try {
+		const fonte = contexto.createMediaStreamSource(fluxo);
+		await contexto.audioWorklet.addModule("/gravador-pcm.js");
+		const gravador = new AudioWorkletNode(contexto, "gravador-pcm");
+		gravador.port.onmessage = ({ data }) => aoGravar(data);
+		// Só os nós ligados à saída são processados. Este não emite som.
+		fonte.connect(gravador).connect(contexto.destination);
+		return { contexto, fonte };
+	} catch (erro) {
+		relatar("ditado.falhou", {
+			etapa: "som_ao_vivo",
+			mensagem: mensagemDe(erro),
+		});
+		void contexto.close();
+		contexto = new AudioContext();
+		return { contexto, fonte: contexto.createMediaStreamSource(fluxo) };
+	}
+}
+
+function medirVolume(contexto: AudioContext, fonte: AudioNode) {
 	const analisador = contexto.createAnalyser();
 	analisador.fftSize = 1024;
-	contexto.createMediaStreamSource(fluxo).connect(analisador);
+	fonte.connect(analisador);
 	const amostras = new Float32Array(analisador.fftSize);
 	let maior = 0;
 	let medidas = 0;
@@ -91,24 +116,34 @@ function medirVolume(fluxo: MediaStream) {
 	};
 }
 
-export async function gravar(): Promise<Gravacao> {
+// Apaga também o aviso de microfone em uso no celular.
+function desligar(fluxo: MediaStream) {
+	for (const faixa of fluxo.getTracks()) faixa.stop();
+}
+
+export async function gravar(aoGravar: AoGravar): Promise<Gravacao> {
 	const fluxo = await pedirMicrofone();
 	try {
-		return iniciar(fluxo);
+		return await iniciar(fluxo, aoGravar);
 	} catch (erro) {
 		desligar(fluxo);
 		return recusar("sem_suporte", erro);
 	}
 }
 
-// Apaga também o aviso de microfone em uso no celular.
-function desligar(fluxo: MediaStream) {
-	for (const faixa of fluxo.getTracks()) faixa.stop();
-}
-
-function iniciar(fluxo: MediaStream): Gravacao {
+async function iniciar(
+	fluxo: MediaStream,
+	aoGravar: AoGravar,
+): Promise<Gravacao> {
+	const guardados: Int16Array[] = [];
+	const { contexto, fonte } = await abrirSom(fluxo, (bloco) => {
+		guardados.push(bloco);
+		// Enquanto ninguém fala, nada sai do celular nem é cobrado.
+		if (volume.silencio()) return;
+		for (const guardado of guardados.splice(0)) aoGravar(guardado);
+	});
+	const volume = medirVolume(contexto, fonte);
 	const inicio = performance.now();
-	const volume = medirVolume(fluxo);
 	const gravador = new MediaRecorder(fluxo, {
 		mimeType: FORMATOS.find((tipo) => MediaRecorder.isTypeSupported(tipo)),
 		audioBitsPerSecond: 32_000,
