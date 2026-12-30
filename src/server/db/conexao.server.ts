@@ -47,9 +47,24 @@ function conectar() {
 		max: 5,
 		// Fecha conexões ociosas antes que o Neon suspenda o banco.
 		idle_timeout: 20,
-		// O endereço com pool do Neon não mantém consultas preparadas entre conexões.
-		prepare: false,
 	});
+	// O Drizzle não prepara as consultas, e cada uma faz duas viagens até o banco.
+	// Preparadas, fazem uma só. O endereço com pool do Neon aceita.
+	const executar = cliente.unsafe.bind(cliente) as (
+		consulta: string,
+		parametros?: unknown[],
+		opcoes?: object,
+	) => unknown;
+	cliente.unsafe = ((
+		consulta: string,
+		parametros?: unknown[],
+		opcoes?: object,
+	) =>
+		executar(consulta, parametros, {
+			...opcoes,
+			prepare: true,
+		})) as typeof cliente.unsafe;
+
 	return drizzle(cliente, { schema: esquema });
 }
 
