@@ -233,8 +233,9 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 
 **Para validar a Fase 4**
 
-- [ ] `bun run db:migrar`, que cria as colunas do ditado e do resumo
-- [ ] Teste no celular, com o microfone liberado
+- [x] `bun run db:migrar`, que cria as colunas do ditado e do resumo
+- [x] Conversa, ideias em uma imagem só e estilo guardado, no app com serviços reais
+- [ ] Ditado no app: em 30/12/2026 o navegador negou o microfone por falta de `https`
 
 **Antes da Fase 5**
 
