@@ -185,6 +185,8 @@ export const registrar = criarRegistrador({
 // Acompanhamento de cada pedido
 
 const LENTO_EM_MS = 2000;
+// Criar uma imagem leva até uns dois minutos. Só além disso é lento.
+const LENTO_POR_TIPO: Record<string, number> = { openai: 150_000 };
 
 const ehCancelamento = (erro: unknown) =>
 	(erro as { name?: unknown } | null)?.name === "AbortError";
@@ -237,16 +239,12 @@ export async function acompanharPedido<T extends { response: Response }>(
 			ehFuncao && pedido.funcoes.size > 0
 				? [...pedido.funcoes].join(",")
 				: pathname;
-		const medidas = Object.fromEntries(
-			[...pedido.medidas].map(([tipo, { vezes, ms }]) => [
-				tipo,
-				`${vezes}x/${Math.round(ms)}ms`,
-			]),
-		);
-		const campos = { status, ms, ...medidas, ...pedido.campos };
+		const campos = { status, ms, ...resumirMedidas(pedido), ...pedido.campos };
 		const evento = `${request.method} ${alvo}`;
 
-		if (
+		// O navegador pede este arquivo por conta própria. O ícone é outro.
+		if (pathname === "/favicon.ico") saida.debug(evento, campos);
+		else if (
 			pedido.erro !== undefined ||
 			(typeof status === "number" && status >= 500)
 		)
@@ -258,6 +256,43 @@ export async function acompanharPedido<T extends { response: Response }>(
 			saida.debug(evento, campos);
 		else saida.info(evento, campos);
 	}
+}
+
+function resumirMedidas(pedido: Pedido): Campos {
+	return Object.fromEntries(
+		[...pedido.medidas].map(([tipo, { vezes, ms }]) => [
+			tipo,
+			`${vezes}x/${Math.round(ms)}ms`,
+		]),
+	);
+}
+
+// O mesmo que acompanharPedido, para trabalhos que continuam depois da resposta.
+export async function acompanharTarefa(
+	evento: string,
+	campos: Campos,
+	executar: () => Promise<void>,
+	saida: Registrador = registrar,
+) {
+	const tarefa: Pedido = {
+		id: crypto.randomUUID().replaceAll("-", ""),
+		campos: { ...campos },
+		funcoes: new Set(),
+		medidas: new Map(),
+	};
+	const inicio = performance.now();
+	await pedidoAtual.run(tarefa, async () => {
+		await executar().catch((erro) => {
+			tarefa.erro ??= erro;
+		});
+		const resumo = {
+			ms: Math.round(performance.now() - inicio),
+			...resumirMedidas(tarefa),
+			...tarefa.campos,
+		};
+		if (tarefa.erro !== undefined) saida.erro(evento, resumo, tarefa.erro);
+		else saida.info(evento, resumo);
+	});
 }
 
 // Acrescenta um dado à linha final do pedido em andamento.
@@ -300,7 +335,8 @@ export async function medir<T>(
 	try {
 		const resultado = await executar();
 		const ms = terminar();
-		if (ms > LENTO_EM_MS) saida.aviso(`${tipo}.lento`, { operacao, ms });
+		if (ms > (LENTO_POR_TIPO[tipo] ?? LENTO_EM_MS))
+			saida.aviso(`${tipo}.lento`, { operacao, ms });
 		return resultado;
 	} catch (erro) {
 		saida.erro(`${tipo}.falhou`, { operacao, ms: terminar() }, erro);

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 
 type Trama = {
 	largura: number;
@@ -149,6 +149,40 @@ export function Amostra({
 			<Trama id={id} padrao={padrao} />
 			<path d={CONTORNO} fill={`url(#${id})`} />
 		</svg>
+	);
+}
+
+// Trabalho sem fim previsto: o tecido corre pela faixa até as opções chegarem.
+export function FaixaEmTrabalho({
+	padrao,
+	rotulo,
+}: {
+	padrao: number;
+	rotulo: string;
+}) {
+	const id = useId();
+	// Um número inteiro de repetições da trama, para a volta não ter emenda.
+	const volta = TRAMAS[padrao % TRAMAS.length].largura * 5;
+	return (
+		<div
+			role="progressbar"
+			aria-label={rotulo}
+			className="h-9 w-full overflow-hidden"
+		>
+			<svg
+				className="tecido-correndo block h-full"
+				style={
+					{
+						width: `calc(100% + ${volta}px)`,
+						"--volta": `${volta}px`,
+					} as CSSProperties
+				}
+				aria-hidden="true"
+			>
+				<Trama id={id} padrao={padrao} />
+				<rect width="100%" height="100%" fill={`url(#${id})`} />
+			</svg>
+		</div>
 	);
 }
 

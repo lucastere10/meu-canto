@@ -21,6 +21,7 @@ import { Route as ApiFotosImagemIdVersaoRouteImport } from './routes/api/fotos/$
 import { Route as AppAmbientesAmbienteIdIndexRouteImport } from './routes/app/ambientes/$ambienteId.index'
 import { Route as AppAmbientesAmbienteIdAjustesRouteImport } from './routes/app/ambientes/$ambienteId.ajustes'
 import { Route as AppAmbientesAmbienteIdFotosImagemIdRouteImport } from './routes/app/ambientes/$ambienteId.fotos.$imagemId'
+import { Route as AppAmbientesAmbienteIdVersoesVersaoIdRouteImport } from './routes/app/ambientes/$ambienteId.versoes.$versaoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -85,6 +86,12 @@ const AppAmbientesAmbienteIdFotosImagemIdRoute =
     path: '/ambientes/$ambienteId/fotos/$imagemId',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppAmbientesAmbienteIdVersoesVersaoIdRoute =
+  AppAmbientesAmbienteIdVersoesVersaoIdRouteImport.update({
+    id: '/ambientes/$ambienteId/versoes/$versaoId',
+    path: '/ambientes/$ambienteId/versoes/$versaoId',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
   '/app/ambientes/$ambienteId/': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,6 +120,7 @@ export interface FileRoutesByTo {
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
   '/app/ambientes/$ambienteId': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -127,6 +136,7 @@ export interface FileRoutesById {
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
   '/app/ambientes/$ambienteId/': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/app/ambientes/$ambienteId/ajustes'
     | '/app/ambientes/$ambienteId/'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/app/ambientes/$ambienteId/ajustes'
     | '/app/ambientes/$ambienteId'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   id:
     | '__root__'
     | '/'
@@ -170,6 +182,7 @@ export interface FileRouteTypes {
     | '/app/ambientes/$ambienteId/ajustes'
     | '/app/ambientes/$ambienteId/'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAmbientesAmbienteIdFotosImagemIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/ambientes/$ambienteId/versoes/$versaoId': {
+      id: '/app/ambientes/$ambienteId/versoes/$versaoId'
+      path: '/ambientes/$ambienteId/versoes/$versaoId'
+      fullPath: '/app/ambientes/$ambienteId/versoes/$versaoId'
+      preLoaderRoute: typeof AppAmbientesAmbienteIdVersoesVersaoIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -277,6 +297,7 @@ interface AppRouteRouteChildren {
   AppAmbientesAmbienteIdAjustesRoute: typeof AppAmbientesAmbienteIdAjustesRoute
   AppAmbientesAmbienteIdIndexRoute: typeof AppAmbientesAmbienteIdIndexRoute
   AppAmbientesAmbienteIdFotosImagemIdRoute: typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  AppAmbientesAmbienteIdVersoesVersaoIdRoute: typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -287,6 +308,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppAmbientesAmbienteIdIndexRoute: AppAmbientesAmbienteIdIndexRoute,
   AppAmbientesAmbienteIdFotosImagemIdRoute:
     AppAmbientesAmbienteIdFotosImagemIdRoute,
+  AppAmbientesAmbienteIdVersoesVersaoIdRoute:
+    AppAmbientesAmbienteIdVersoesVersaoIdRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

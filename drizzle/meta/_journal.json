@@ -15,6 +15,13 @@
       "when": 1798586517265,
       "tag": "0001_ambientes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798589681071,
+      "tag": "0002_geracoes",
+      "breakpoints": true
     }
   ]
 }
