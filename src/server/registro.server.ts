@@ -116,6 +116,11 @@ function emJson(nivel: Nivel, evento: string, campos: Campos, falha?: Falha) {
 		message: falha ? `${evento}: ${falha.mensagem}` : evento,
 		evento,
 		...campos,
+		// Junta as linhas do pedido ao rastro que o Google Cloud já mostra.
+		...(process.env.PROJETO_GCP &&
+			campos.pedido && {
+				"logging.googleapis.com/trace": `projects/${process.env.PROJETO_GCP}/traces/${campos.pedido}`,
+			}),
 		...(falha && {
 			erro_tipo: falha.tipo,
 			erro_codigo: falha.codigo,

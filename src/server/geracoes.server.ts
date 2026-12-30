@@ -255,6 +255,10 @@ async function encerrarComErro(
 	return encerradas.length;
 }
 
+// O pedido não chegou a entrar na fila.
+export const desistirDaGeracao = (banco: Banco, geracaoId: string) =>
+	encerrarComErro(banco, [geracaoId], "falhou");
+
 // Se o servidor reiniciou no meio, ninguém mais vai concluir o pedido.
 async function encerrarParadas(
 	banco: Banco,

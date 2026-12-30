@@ -33,6 +33,13 @@ const esquema = z
 		EMAILS_AUTORIZADOS: listaDeEmails,
 		RESEND_API_KEY: opcional,
 		EMAIL_REMETENTE: opcional,
+		// Só no Google Cloud. Sem ela, as imagens são criadas no próprio processo.
+		FILA_DE_GERACOES: opcional.pipe(
+			z
+				.string()
+				.regex(/^projects\/[^/]+\/locations\/[^/]+\/queues\/[^/]+$/)
+				.optional(),
+		),
 		EMAIL_DE_CONTATO: opcional.pipe(z.email().optional()),
 		ENDERECO_DO_PORTFOLIO: opcional.pipe(
 			z.url({ protocol: /^https?$/ }).optional(),
@@ -44,6 +51,13 @@ const esquema = z
 			ctx.addIssue({
 				code: "custom",
 				path: ["RESEND_API_KEY"],
+				message: "obrigatória em produção",
+			});
+		}
+		if (env.NODE_ENV === "production" && !env.FILA_DE_GERACOES) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["FILA_DE_GERACOES"],
 				message: "obrigatória em produção",
 			});
 		}

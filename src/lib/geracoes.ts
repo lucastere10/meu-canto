@@ -52,7 +52,7 @@ export const pedirGeracaoFn = createServerFn({ method: "POST" })
 			data,
 			lerLimites(process.env),
 		);
-		if (resultado.ok) enfileirarGeracao(resultado.geracaoId);
+		if (resultado.ok) await enfileirarGeracao(resultado.geracaoId);
 		return resultado;
 	});
 
@@ -67,7 +67,7 @@ export const repetirGeracaoFn = createServerFn({ method: "POST" })
 			data.geracaoId,
 			lerLimites(process.env).mensal,
 		);
-		if (resultado.ok) enfileirarGeracao(resultado.geracaoId);
+		if (resultado.ok) await enfileirarGeracao(resultado.geracaoId);
 		return resultado;
 	});
 
