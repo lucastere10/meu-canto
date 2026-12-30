@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 8, 30/12/2026. Fases 1 a 5 programadas. Todas foram usadas de verdade; na Fase 5, falta confirmar que um contato chega ao e-mail.
+Versão 9, 30/12/2026. Fases 1 a 5 programadas e código da Fase 6 pronto, ainda sem publicar. Todas foram usadas de verdade; na Fase 5, falta confirmar que um contato chega ao e-mail.
 
 ## 1. O projeto
 
@@ -52,7 +52,9 @@ Aprovadas em 29/12/2026, com ajustes em 30/12/2026.
 | Framework | TanStack Start, em vez de Next.js | App interativo, sem necessidade de SEO; 1.0 estável desde 13/10/2026 |
 | Acesso ao banco | Drizzle | Leve e com tipos em TypeScript |
 | Biblioteca de login | Better Auth dentro do app | Controle da lista de e-mails e envio pelo seu Resend |
-| Fila em produção | Cloud Tasks, em vez de pg-boss | O pg-boss consulta o banco sem parar e exige processo sempre ligado |
+| Fila em produção | Cloud Tasks, sem worker nem scheduler | A fila chama o próprio app; CPU sempre ligada poderia custar até uns US$ 44 por mês |
+| Segredos | Um só no Secret Manager, com cinco valores | A cobrança é por segredo; e-mails e identificadores são variáveis comuns |
+| Publicação | `cloudbuild.yaml`, em branches `release/x.y.z` | O mesmo padrão dos seus outros projetos |
 | Região do Neon | Ohio (`aws-us-east-2`) | Tem storage e fica perto de `us-central1`; São Paulo ainda não tem storage |
 | Organização | Por ambiente, e não por conversa | Mais fácil de achar as imagens depois |
 | Registros | Linhas estruturadas, sem ferramenta externa por ora | Servem ao terminal, ao Cloud Logging e ao Grafana, se ele entrar |
@@ -66,7 +68,7 @@ O contra do TanStack Start é ser recente, com menos exemplos prontos.
 1. O celular reduz a foto, converte para JPEG e remove os metadados, inclusive a localização da casa.
 2. A foto vai direto para o bucket privado, por uma URL assinada.
 3. O pedido é gravado em `geracoes` como `pendente`, e o servidor responde na hora.
-4. `enfileirar()` inicia o trabalho: no próprio processo em ambiente local, pelo Cloud Tasks em produção.
+4. `enfileirarGeracao()` inicia o trabalho: no próprio processo em ambiente local, pelo Cloud Tasks em produção. A tarefa leva uma assinatura, para ninguém de fora acioná-la.
 5. O servidor marca `gerando`, chama a OpenAI, salva as imagens no bucket e marca `pronta` ou `erro`.
 6. A tela consulta o status a cada 2 segundos e para quando não há mais nada em andamento.
 
@@ -212,19 +214,20 @@ Ao fim desta fase, o app já resolve o problema principal. É o melhor momento p
 
 **Pronta quando:** o visitante entende a ideia e consegue enviar um contato que chega ao seu e-mail.
 
-### Fase 6: homologação no GCP
+### Fase 6: publicação no GCP
 
-- Contêiner com Bun no Cloud Run, em `us-central1`
-- Conta de serviço, segredos e fila do Cloud Tasks
-- Cloud Build ligado ao GitHub pessoal, com CI/CD
-- Branch do Neon separada para homologação
-- Trocar o corpo de `src/server/fila.server.ts` pelo Cloud Tasks; no Cloud Run, o trabalho em segundo plano pararia no meio
-- Registros: ligar o `pedido` ao rastro do Cloud Logging e decidir sobre o Grafana
-- Informar ao Better Auth o proxy do Cloud Run; sem isso, o limite de tentativas de login é compartilhado entre todos
+- Contêiner com Bun no Cloud Run, em `us-central1`, com servidor próprio para arquivos compactados e cache
+- Criação de imagens pelo Cloud Tasks
+- Cloud Build ligado ao GitHub, com testes, migração e publicação a cada `release/x.y.z`
+- Conta `meucanto-sa` e um segredo só
+- Branch do Neon separada para o app publicado
+- Limite de tentativas de login por pessoa, mesmo atrás do proxy do Google
+- Domínio `meucanto.caldasdev.com.br`, mapeado depois da primeira publicação
 - Instalação do PWA testada no celular dela
-- Servir os arquivos de `dist/client` compactados e com cache; o servidor do TanStack Start não faz isso sozinho
 
-Esta fase será detalhada com as suas regras de conta de serviço e triggers.
+O passo a passo está em [publicacao.md](publicacao.md). O Grafana fica para depois: os registros já saem no formato do Cloud Logging.
+
+**Pronta quando:** ela abre o app instalado no celular, pelo domínio final, e cria uma imagem.
 
 ## 6. Riscos
 
@@ -264,9 +267,11 @@ Esta fase será detalhada com as suas regras de conta de serviço e triggers.
 - [ ] Endereço do portfólio, em `ENDERECO_DO_PORTFOLIO` no `.env`
 - [ ] Enviar um contato pela página e conferir se chega ao e-mail
 
-**Antes da Fase 6**
+**Para concluir a Fase 6**
 
-- [ ] Projeto do GCP e suas regras de conta de serviço, triggers e CI/CD
+- [ ] Seguir o [passo a passo](publicacao.md), do item 1 ao 6
+- [ ] Mapear o domínio e publicar de novo com ele
+- [ ] Instalar no celular dela
 
 O celular dela é Android, então os testes começam pelo Chrome do Android.
 

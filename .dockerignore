@@ -1,0 +1,9 @@
+*
+!package.json
+!bun.lock
+!tsconfig.json
+!vite.config.ts
+!servidor.ts
+!scripts
+!src
+!public
