@@ -1,12 +1,15 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
+import { estiloLink } from "../../../components/botao";
 import { Excluir } from "../../../components/excluir";
+import { IconeConversa } from "../../../components/icones";
 import { PedidoDeFoto } from "../../../components/pedido-de-foto";
 import { PedirMudanca } from "../../../components/pedir-mudanca";
 import { Tela, Voltar } from "../../../components/tela";
 import { excluirFotoFn } from "../../../lib/ambientes";
+import { consultaEstilos } from "../../../lib/estilos";
 import { consultaFoto } from "../../../lib/geracoes";
 import {
 	contarVersoes,
@@ -18,7 +21,10 @@ export const Route = createFileRoute(
 	"/app/ambientes/$ambienteId/fotos/$imagemId",
 )({
 	loader: ({ context, params }) =>
-		context.queryClient.fetchQuery(consultaFoto(params.imagemId)),
+		Promise.all([
+			context.queryClient.fetchQuery(consultaFoto(params.imagemId)),
+			context.queryClient.fetchQuery(consultaEstilos),
+		]),
 	head: () => ({ meta: [{ title: "Foto | Meu Canto" }] }),
 	component: PaginaDaFoto,
 });
@@ -68,10 +74,18 @@ function PaginaDaFoto() {
 					<PedirMudanca
 						baseId={foto.id}
 						rotulo="O que você quer mudar aqui?"
-						acao="Criar opções"
-						comSugestoes
+						acao="Criar imagem"
 						aoPedir={() => setPedidosFeitos((total) => total + 1)}
 					/>
+					<Link
+						to="/app/ambientes/$ambienteId/conversa"
+						params={{ ambienteId: ambiente.id }}
+						search={{ foto: foto.id }}
+						className={`${estiloLink} self-start`}
+					>
+						<IconeConversa />
+						Não sabe o que pedir? Peça ideias
+					</Link>
 				</div>
 				{geracoes.length > 0 && (
 					<section

@@ -8,11 +8,18 @@ const inteiro = (padrao: number, maximo: number) =>
 		.pipe(z.number().int().min(1).max(maximo));
 
 const esquema = z.object({
-	OPCOES_POR_PEDIDO: inteiro(2, 4),
+	OPCOES_POR_PEDIDO: inteiro(1, 4),
 	LIMITE_MENSAL_DE_IMAGENS: inteiro(300, 100_000),
+	LIMITE_MENSAL_DE_MENSAGENS: inteiro(500, 100_000),
+	LIMITE_MENSAL_DE_DITADOS: inteiro(500, 100_000),
 });
 
 export function lerLimites(origem: Record<string, string | undefined>) {
-	const { OPCOES_POR_PEDIDO, LIMITE_MENSAL_DE_IMAGENS } = esquema.parse(origem);
-	return { opcoes: OPCOES_POR_PEDIDO, mensal: LIMITE_MENSAL_DE_IMAGENS };
+	const limites = esquema.parse(origem);
+	return {
+		opcoes: limites.OPCOES_POR_PEDIDO,
+		mensal: limites.LIMITE_MENSAL_DE_IMAGENS,
+		mensagens: limites.LIMITE_MENSAL_DE_MENSAGENS,
+		ditados: limites.LIMITE_MENSAL_DE_DITADOS,
+	};
 }

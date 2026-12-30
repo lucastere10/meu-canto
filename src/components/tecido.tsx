@@ -152,7 +152,7 @@ export function Amostra({
 	);
 }
 
-// Trabalho sem fim previsto: o tecido corre pela faixa até as opções chegarem.
+// Trabalho sem fim previsto: o tecido corre pela faixa até a imagem chegar.
 export function FaixaEmTrabalho({
 	padrao,
 	rotulo,
@@ -177,6 +177,29 @@ export function FaixaEmTrabalho({
 						"--volta": `${volta}px`,
 					} as CSSProperties
 				}
+				aria-hidden="true"
+			>
+				<Trama id={id} padrao={padrao} />
+				<rect width="100%" height="100%" fill={`url(#${id})`} />
+			</svg>
+		</div>
+	);
+}
+
+// O tecido se estica conforme o volume da voz.
+export function FaixaDeVoz({
+	padrao,
+	nivel,
+}: {
+	padrao: number;
+	nivel: number;
+}) {
+	const id = useId();
+	return (
+		<div className="h-9 w-full overflow-hidden bg-tinta/70" aria-hidden="true">
+			<svg
+				className="block h-full w-full transition-[clip-path] duration-100 ease-out"
+				style={{ clipPath: `inset(0 ${100 - Math.round(nivel * 100)}% 0 0)` }}
 				aria-hidden="true"
 			>
 				<Trama id={id} padrao={padrao} />

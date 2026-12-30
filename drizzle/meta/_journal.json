@@ -22,6 +22,20 @@
       "when": 1798589681071,
       "tag": "0002_geracoes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798592981507,
+      "tag": "0003_conversa_e_estilos",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798603139594,
+      "tag": "0004_ditado_e_resumo",
+      "breakpoints": true
     }
   ]
 }

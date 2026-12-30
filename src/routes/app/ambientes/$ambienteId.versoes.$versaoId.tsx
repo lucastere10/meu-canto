@@ -7,13 +7,17 @@ import { Excluir } from "../../../components/excluir";
 import { PedirMudanca } from "../../../components/pedir-mudanca";
 import { Tela, Voltar } from "../../../components/tela";
 import { excluirFotoFn } from "../../../lib/ambientes";
+import { consultaEstilos } from "../../../lib/estilos";
 import { consultaVersao } from "../../../lib/geracoes";
 
 export const Route = createFileRoute(
 	"/app/ambientes/$ambienteId/versoes/$versaoId",
 )({
 	loader: ({ context, params }) =>
-		context.queryClient.fetchQuery(consultaVersao(params.versaoId)),
+		Promise.all([
+			context.queryClient.fetchQuery(consultaVersao(params.versaoId)),
+			context.queryClient.fetchQuery(consultaEstilos),
+		]),
 	head: () => ({ meta: [{ title: "Antes e depois | Meu Canto" }] }),
 	component: PaginaDaVersao,
 });

@@ -12,18 +12,11 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import type { Banco } from "./ambientes.server";
 import type { Armazenamento } from "./armazenamento.server";
-import {
-	ambientes,
-	consumoMensal,
-	geracoes,
-	imagens,
-} from "./db/esquema.server";
-import {
-	calcularTamanhoDaSaida,
-	ErroDeGeracao,
-	type Gerador,
-	type MotivoDeErro,
-} from "./openai.server";
+import { devolver, mesAtual, reservar } from "./consumo.server";
+import { ambientes, geracoes, imagens } from "./db/esquema.server";
+import { obterEstilo } from "./estilos.server";
+import { calcularTamanhoDaSaida, type Gerador } from "./openai.server";
+import { ErroDaIA, type MotivoDeErro } from "./openai-chamada.server";
 import { anotar, anotarErro, registrar } from "./registro.server";
 
 const EM_ANDAMENTO = ["pendente", "gerando"] as const;
@@ -34,65 +27,27 @@ const LADO_DA_MINIATURA = 800;
 export const estaEmAndamento = (status: string) =>
 	(EM_ANDAMENTO as readonly string[]).includes(status);
 
-const formatoDoMes = new Intl.DateTimeFormat("en-CA", {
-	year: "numeric",
-	month: "2-digit",
-	timeZone: "America/Sao_Paulo",
-});
-
-const mesAtual = () => formatoDoMes.format(new Date());
-
-// ---------------------------------------------------------------------------
-// Limite mensal
-
-// Uma única instrução, para dois pedidos ao mesmo tempo não passarem do limite.
-async function reservarImagens(
-	banco: Banco,
-	usuarioId: string,
-	mes: string,
-	quantidade: number,
-	limite: number,
-) {
-	if (quantidade > limite) return false;
-	const reservadas = await banco
-		.insert(consumoMensal)
-		.values({ usuarioId, mes, imagens: quantidade })
-		.onConflictDoUpdate({
-			target: [consumoMensal.usuarioId, consumoMensal.mes],
-			set: { imagens: sql`${consumoMensal.imagens} + ${quantidade}` },
-			setWhere: sql`${consumoMensal.imagens} + ${quantidade} <= ${limite}`,
-		})
-		.returning({ imagens: consumoMensal.imagens });
-	return reservadas.length > 0;
-}
-
-async function devolverImagens(
-	banco: Banco,
-	usuarioId: string,
-	mes: string,
-	quantidade: number,
-) {
-	await banco
-		.update(consumoMensal)
-		.set({
-			imagens: sql`greatest(${consumoMensal.imagens} - ${quantidade}, 0)`,
-		})
-		.where(
-			and(eq(consumoMensal.usuarioId, usuarioId), eq(consumoMensal.mes, mes)),
-		);
-}
-
 // ---------------------------------------------------------------------------
 // Pedir
 
 export type ResultadoDoPedido =
 	| { ok: true; geracaoId: string; fotoId: string }
-	| { ok: false; motivo: "limite" | "nao_encontrada" };
+	| {
+			ok: false;
+			motivo: "limite" | "nao_encontrada" | "estilo_nao_encontrado";
+	  };
+
+const pedidoParaMostrar = sql<string>`coalesce(${geracoes.resumo}, ${geracoes.pedido})`;
 
 export async function pedirGeracao(
 	banco: Banco,
 	usuarioId: string,
-	entrada: { baseId: string; pedido: string },
+	entrada: {
+		baseId: string;
+		pedido: string;
+		resumo?: string;
+		estiloId?: string;
+	},
 	limites: { opcoes: number; mensal: number },
 ): Promise<ResultadoDoPedido> {
 	const [base] = await banco
@@ -109,9 +64,15 @@ export async function pedirGeracao(
 		);
 	if (!base) return { ok: false, motivo: "nao_encontrada" };
 
+	const estilo = entrada.estiloId
+		? await obterEstilo(banco, usuarioId, entrada.estiloId)
+		: null;
+	if (entrada.estiloId && !estilo) {
+		return { ok: false, motivo: "estilo_nao_encontrado" };
+	}
 	const mes = mesAtual();
 	const { opcoes, mensal } = limites;
-	if (!(await reservarImagens(banco, usuarioId, mes, opcoes, mensal))) {
+	if (!(await reservar(banco, usuarioId, mes, "imagens", opcoes, mensal))) {
 		registrar.aviso("geracao.limite_atingido", { limite: mensal, mes });
 		return { ok: false, motivo: "limite" };
 	}
@@ -119,7 +80,16 @@ export async function pedirGeracao(
 	const fotoId = base.fotoId ?? base.id;
 	const [{ id }] = await banco
 		.insert(geracoes)
-		.values({ fotoId, baseId: base.id, pedido: entrada.pedido, opcoes, mes })
+		.values({
+			fotoId,
+			baseId: base.id,
+			// Escolher só o estilo já é um pedido completo.
+			pedido: entrada.pedido || `Deixar no estilo ${estilo?.nome}`,
+			resumo: entrada.resumo,
+			estilo: estilo && { nome: estilo.nome, descricao: estilo.descricao },
+			opcoes,
+			mes,
+		})
 		.returning({ id: geracoes.id });
 	return { ok: true, geracaoId: id, fotoId };
 }
@@ -140,7 +110,9 @@ export async function repetirGeracao(
 
 	const mes = mesAtual();
 	const { opcoes, fotoId } = geracao;
-	if (!(await reservarImagens(banco, usuarioId, mes, opcoes, limiteMensal))) {
+	if (
+		!(await reservar(banco, usuarioId, mes, "imagens", opcoes, limiteMensal))
+	) {
 		return { ok: false, motivo: "limite" };
 	}
 	const retomadas = await banco
@@ -150,7 +122,7 @@ export async function repetirGeracao(
 		.returning({ id: geracoes.id });
 	// Outro toque no botão já retomou este pedido.
 	if (retomadas.length === 0) {
-		await devolverImagens(banco, usuarioId, mes, opcoes);
+		await devolver(banco, usuarioId, mes, "imagens", opcoes);
 	}
 	return { ok: true, geracaoId, fotoId };
 }
@@ -196,6 +168,7 @@ export async function executarGeracao(
 			baseId === geracao.fotoId ? [baseId] : [baseId, geracao.fotoId];
 		const { imagens: geradas, custoMicrodolares } = await gerar({
 			pedido: geracao.pedido,
+			estilo: geracao.estilo,
 			imagens: await Promise.all(
 				fontes.map((id) => armazenamento.ler(usuarioId, id, "original")),
 			),
@@ -224,7 +197,7 @@ export async function executarGeracao(
 				.where(and(eq(geracoes.id, geracaoId), eq(geracoes.status, "gerando")))
 				.returning({ id: geracoes.id });
 			if (concluidas.length === 0) {
-				throw new ErroDeGeracao("demorou", "O pedido foi encerrado antes");
+				throw new ErroDaIA("demorou", "O pedido foi encerrado antes");
 			}
 			await tx.insert(imagens).values(
 				novas.map((nova) => ({
@@ -237,7 +210,7 @@ export async function executarGeracao(
 		});
 		anotar({ resultado: "pronta", imagens: novas.length });
 	} catch (erro) {
-		const motivo = erro instanceof ErroDeGeracao ? erro.motivo : "falhou";
+		const motivo = erro instanceof ErroDaIA ? erro.motivo : "falhou";
 		anotar({ resultado: motivo });
 		// Um pedido recusado não é defeito do app.
 		if (motivo !== "recusado") anotarErro(erro);
@@ -277,7 +250,7 @@ async function encerrarComErro(
 			.from(imagens)
 			.innerJoin(ambientes, eq(ambientes.id, imagens.ambienteId))
 			.where(eq(imagens.id, fotoId));
-		if (foto) await devolverImagens(banco, foto.usuarioId, mes, opcoes);
+		if (foto) await devolver(banco, foto.usuarioId, mes, "imagens", opcoes);
 	}
 	return encerradas.length;
 }
@@ -334,7 +307,8 @@ export async function obterFoto(
 		banco
 			.select({
 				id: geracoes.id,
-				pedido: geracoes.pedido,
+				pedido: pedidoParaMostrar,
+				estilo: geracoes.estilo,
 				status: geracoes.status,
 				erro: geracoes.erro,
 				baseId: geracoes.baseId,
@@ -365,8 +339,9 @@ export async function obterFoto(
 
 	return {
 		...foto,
-		geracoes: lista.map(({ atualizadoEm: _, baseId, ...geracao }) => ({
+		geracoes: lista.map(({ atualizadoEm: _, baseId, estilo, ...geracao }) => ({
 			...geracao,
+			estilo: estilo?.nome ?? null,
 			ehAjuste: baseId !== fotoId,
 			versoes: versoes.filter((versao) => versao.geracaoId === geracao.id),
 		})),
@@ -386,7 +361,7 @@ export async function obterVersao(
 			altura: imagens.altura,
 			favorita: imagens.favorita,
 			criadoEm: imagens.criadoEm,
-			pedido: geracoes.pedido,
+			pedido: pedidoParaMostrar,
 			foto: { id: foto.id, largura: foto.largura, altura: foto.altura },
 			ambiente: {
 				id: ambientes.id,
