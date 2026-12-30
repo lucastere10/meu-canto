@@ -32,6 +32,30 @@ export const IconeGaleria = () => (
 	</Icone>
 );
 
+export const IconeCoracao = ({ cheio = false }: { cheio?: boolean }) => (
+	<Icone>
+		<path
+			fill={cheio ? "currentColor" : "none"}
+			d="M12 20s-7.5-4.6-9-9.2C2 7.5 4.2 5 7 5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 2.8 0 5 2.5 4 5.8C19.5 15.4 12 20 12 20Z"
+		/>
+	</Icone>
+);
+
+export const IconeCompartilhar = () => (
+	<Icone>
+		<circle cx="6" cy="12" r="2.5" />
+		<circle cx="17.5" cy="5.5" r="2.5" />
+		<circle cx="17.5" cy="18.5" r="2.5" />
+		<path d="m8.2 10.8 7-4M8.2 13.2l7 4" />
+	</Icone>
+);
+
+export const IconeBaixar = () => (
+	<Icone>
+		<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
+	</Icone>
+);
+
 export const IconeVoltar = () => (
 	<Icone>
 		<path d="M19 12H5M11 6l-6 6 6 6" />

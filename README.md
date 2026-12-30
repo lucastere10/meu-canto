@@ -24,6 +24,7 @@ Sem `RESEND_API_KEY`, o código de acesso aparece no terminal em vez de ir por e
 | `bun run check` | Confere estilo e problemas no código |
 | `bun run db:gerar` | Cria uma migração a partir do esquema |
 | `bun run db:migrar` | Aplica as migrações no banco do `.env` |
+| `bun run imagens:comparar` | Compara modelos da OpenAI com as fotos de `fotos-de-teste/`. Gasta crédito |
 | `bun run fotos:conferir` | Testa o bucket do `.env`: envio, leitura, privacidade e exclusão |
 
 ## Ver o que está acontecendo
@@ -39,6 +40,7 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `banco`, `bucket` e `email`: quantas chamadas e quanto tempo em cada serviço.
 - `pedido`: o mesmo em todas as linhas de um pedido.
 - `sessao`: a mesma visita, tanto no servidor quanto no celular.
+- `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
 
 | Nível | Quando aparece |

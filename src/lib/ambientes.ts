@@ -14,6 +14,7 @@ import {
 } from "../server/ambientes.server";
 import { obterArmazenamento } from "../server/armazenamento.server";
 import { obterBanco } from "../server/db/conexao.server";
+import { INTERVALO_DE_CONSULTA } from "./geracoes";
 import { exigirUsuario } from "./sessao";
 
 export const TAMANHO_DO_NOME = 40;
@@ -108,4 +109,8 @@ export const consultaAmbiente = (ambienteId: string) =>
 	queryOptions({
 		queryKey: ["ambientes", ambienteId],
 		queryFn: () => obterAmbienteFn({ data: { ambienteId } }),
+		refetchInterval: ({ state }) =>
+			state.data?.fotos.some((foto) => foto.emAndamento)
+				? INTERVALO_DE_CONSULTA
+				: false,
 	});

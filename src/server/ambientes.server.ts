@@ -2,11 +2,11 @@ import { and, asc, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Armazenamento } from "./armazenamento.server";
 import type * as esquema from "./db/esquema.server";
-import { ambientes, imagens } from "./db/esquema.server";
+import { ambientes, geracoes, imagens } from "./db/esquema.server";
 import { registrar } from "./registro.server";
 
 // Aceita tanto o Postgres real quanto o usado nos testes.
-type Banco = PgDatabase<PgQueryResultHKT, typeof esquema>;
+export type Banco = PgDatabase<PgQueryResultHKT, typeof esquema>;
 
 export const TOTAL_DE_PADROES = 6;
 const UM_DIA = 24 * 60 * 60 * 1000;
@@ -25,7 +25,7 @@ export async function listarAmbientes(banco: Banco, usuarioId: string) {
 				),
 		})
 		.from(imagens)
-		.where(isNotNull(imagens.enviadaEm))
+		.where(and(isNotNull(imagens.enviadaEm), isNull(imagens.geracaoId)))
 		.orderBy(imagens.ambienteId, desc(imagens.criadoEm))
 		.as("resumo");
 
@@ -83,19 +83,54 @@ export async function obterAmbiente(
 		.where(doUsuario(ambienteId, usuarioId));
 	if (!ambiente) return null;
 
-	const fotos = await banco
+	const todas = await banco
 		.select({
 			id: imagens.id,
 			largura: imagens.largura,
 			altura: imagens.altura,
 			criadoEm: imagens.criadoEm,
+			favorita: imagens.favorita,
+			geracaoId: imagens.geracaoId,
 		})
 		.from(imagens)
 		.where(
 			and(eq(imagens.ambienteId, ambienteId), isNotNull(imagens.enviadaEm)),
 		)
 		.orderBy(desc(imagens.criadoEm));
-	return { ...ambiente, fotos };
+	const pedidos = await banco
+		.select({
+			id: geracoes.id,
+			fotoId: geracoes.fotoId,
+			status: geracoes.status,
+		})
+		.from(geracoes)
+		.innerJoin(imagens, eq(imagens.id, geracoes.fotoId))
+		.where(eq(imagens.ambienteId, ambienteId));
+
+	const resumir = ({
+		geracaoId: _,
+		favorita: __,
+		...imagem
+	}: (typeof todas)[number]) => imagem;
+	return {
+		...ambiente,
+		fotos: todas
+			.filter((imagem) => imagem.geracaoId === null)
+			.map((foto) => {
+				const daFoto = pedidos.filter((pedido) => pedido.fotoId === foto.id);
+				const ids = new Set(daFoto.map((pedido) => pedido.id));
+				return {
+					...resumir(foto),
+					versoes: todas.filter(
+						({ geracaoId }) => geracaoId !== null && ids.has(geracaoId),
+					).length,
+					emAndamento: daFoto.some(
+						({ status }) => status === "pendente" || status === "gerando",
+					),
+				};
+			}),
+		favoritas: todas.filter((imagem) => imagem.favorita).map(resumir),
+	};
 }
 
 export async function renomearAmbiente(
@@ -191,7 +226,7 @@ async function fotoDoUsuario(
 	imagemId: string,
 ) {
 	const [foto] = await banco
-		.select({ id: imagens.id })
+		.select({ id: imagens.id, geracaoId: imagens.geracaoId })
 		.from(imagens)
 		.innerJoin(ambientes, eq(ambientes.id, imagens.ambienteId))
 		.where(and(eq(imagens.id, imagemId), eq(ambientes.usuarioId, usuarioId)));
@@ -229,8 +264,30 @@ export async function excluirFoto(
 	usuarioId: string,
 	imagemId: string,
 ) {
-	if (!(await fotoDoUsuario(banco, usuarioId, imagemId))) return false;
-	await armazenamento.apagar(usuarioId, [imagemId]);
+	const foto = await fotoDoUsuario(banco, usuarioId, imagemId);
+	if (!foto) return false;
+
+	// Excluir a foto original leva junto as versões criadas a partir dela.
+	const versoes = await banco
+		.select({ id: imagens.id })
+		.from(imagens)
+		.innerJoin(geracoes, eq(geracoes.id, imagens.geracaoId))
+		.where(eq(geracoes.fotoId, imagemId));
+	await armazenamento.apagar(usuarioId, [
+		imagemId,
+		...versoes.map((versao) => versao.id),
+	]);
 	await banco.delete(imagens).where(eq(imagens.id, imagemId));
+
+	// Um pedido sem nenhuma opção restante não tem mais o que mostrar.
+	if (foto.geracaoId) {
+		const [irma] = await banco
+			.select({ id: imagens.id })
+			.from(imagens)
+			.where(eq(imagens.geracaoId, foto.geracaoId))
+			.limit(1);
+		if (!irma)
+			await banco.delete(geracoes).where(eq(geracoes.id, foto.geracaoId));
+	}
 	return true;
 }

@@ -128,7 +128,13 @@ Fundo claro, texto escuro, rótulo sempre visível acima e erro logo abaixo, em 
 Foto na proporção 19:10, amostra de 70px, nome e contagem. O cartão inteiro é o link.
 
 ### Amostra e faixa de envio
-Seis tecidos que diferem na trama, e não só na cor. Durante o envio, o tecido do ambiente se desenrola na faixa de 36px abaixo da foto.
+Seis tecidos que diferem na trama, e não só na cor. Durante o envio, o tecido do ambiente se desenrola na faixa de 36px abaixo da foto. Enquanto as opções são criadas, sem fim previsto, o tecido corre pela faixa.
+
+### Antes e depois
+As duas imagens sobrepostas, com uma linha clara e um puxador de 56px. Por cima há um controle deslizante nativo, que atende dedo, mouse e teclado. As etiquetas somem quando a divisão chega perto delas.
+
+### Pedido
+Cartão em Feltro com o texto do pedido, o andamento ou o erro e as opções lado a lado. O coração marca a favorita.
 
 ## Do's and Don'ts
 

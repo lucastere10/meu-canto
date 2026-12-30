@@ -32,6 +32,7 @@
 }
 
 html {
+  scroll-behavior: smooth;
   color-scheme: dark;
   background: var(--color-garrafa);
   scrollbar-color: var(--color-feltro-claro) var(--color-garrafa);
@@ -67,7 +68,25 @@ p {
   outline-offset: 3px;
 }
 
+.tecido-correndo {
+  animation: tecido-correndo 2.4s linear infinite;
+}
+
+@keyframes tecido-correndo {
+  from {
+    transform: translateX(calc(-1 * var(--volta)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tecido-correndo {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
   * {
     transition-duration: 0.01ms !important;
   }

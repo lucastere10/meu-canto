@@ -70,6 +70,28 @@ export function criarArmazenamento(config: ConfigArmazenamento) {
 			});
 		},
 
+		ler(usuarioId: string, imagemId: string, versao: Versao) {
+			return medir("bucket", "ler", () =>
+				s3.file(chave(usuarioId, imagemId, versao)).bytes(),
+			);
+		},
+
+		async salvar(
+			usuarioId: string,
+			imagemId: string,
+			arquivos: Record<Versao, Uint8Array>,
+		) {
+			await medir("bucket", "salvar", () =>
+				Promise.all(
+					VERSOES.map((versao) =>
+						s3.write(chave(usuarioId, imagemId, versao), arquivos[versao], {
+							type: "image/jpeg",
+						}),
+					),
+				),
+			);
+		},
+
 		async apagar(usuarioId: string, imagemIds: string[]) {
 			await medir("bucket", "apagar", () =>
 				Promise.all(
