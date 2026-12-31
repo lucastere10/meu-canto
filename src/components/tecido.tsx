@@ -178,13 +178,49 @@ export function Pano({
 	);
 }
 
+// Quanto de cada pano aparece em repouso. Alturas diferentes, como na loja.
+const EM_REPOUSO = [64, 82, 56, 88, 60, 74];
+const RECOLHIDO = 44;
+
+// Os seis tecidos pendurados, na tela de entrada. Enquanto a pessoa digita o
+// código, cada número solta um deles até embaixo.
+export function Panos({ soltos }: { soltos?: number }) {
+	return (
+		<div
+			className="grid size-full grid-cols-6 gap-2 overflow-hidden lg:gap-3"
+			aria-hidden="true"
+		>
+			{EM_REPOUSO.map((altura, padrao) => {
+				const visivel =
+					soltos === undefined ? altura : padrao < soltos ? 100 : RECOLHIDO;
+				return (
+					<div
+						key={altura}
+						className="pano-pendurado min-h-0"
+						style={{ animationDelay: `${padrao * 70}ms` }}
+					>
+						<div
+							className="picotado h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+							style={{ transform: `translateY(${visivel - 100}%)` }}
+						>
+							<Pano padrao={padrao} />
+						</div>
+					</div>
+				);
+			})}
+		</div>
+	);
+}
+
 // Trabalho sem fim previsto: o tecido corre pela faixa até a imagem chegar.
 export function FaixaEmTrabalho({
 	padrao,
 	rotulo,
+	className = "h-9",
 }: {
 	padrao: number;
 	rotulo: string;
+	className?: string;
 }) {
 	const id = useId();
 	// Um número inteiro de repetições da trama, para a volta não ter emenda.
@@ -193,7 +229,7 @@ export function FaixaEmTrabalho({
 		<div
 			role="progressbar"
 			aria-label={rotulo}
-			className="h-9 w-full overflow-hidden"
+			className={`w-full overflow-hidden ${className}`}
 		>
 			<svg
 				className="tecido-correndo block h-full"

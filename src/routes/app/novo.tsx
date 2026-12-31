@@ -31,7 +31,7 @@ function NovoAmbiente() {
 	);
 
 	return (
-		<Tela estreita topo={<Voltar to="/app">Seus ambientes</Voltar>}>
+		<Tela largura="estreita" topo={<Voltar to="/app">Seus ambientes</Voltar>}>
 			<h1 className="mt-4 mb-6 text-[2.125rem]">Novo ambiente</h1>
 			<FormularioDeNome
 				rotulo="Como você chama este lugar da casa?"

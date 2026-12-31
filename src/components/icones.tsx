@@ -4,12 +4,12 @@ function Icone({ children }: { children: ReactNode }) {
 	return (
 		<svg
 			viewBox="0 0 24 24"
-			className="size-7 shrink-0"
+			className="size-6 shrink-0"
 			fill="none"
 			stroke="currentColor"
 			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
+			strokeLinecap="square"
+			strokeLinejoin="miter"
 			aria-hidden="true"
 		>
 			{children}
@@ -19,14 +19,14 @@ function Icone({ children }: { children: ReactNode }) {
 
 export const IconeCamera = () => (
 	<Icone>
-		<path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+		<path d="M3 8h4.5L9 5.5h6L16.5 8H21v11H3Z" />
 		<circle cx="12" cy="13" r="3.5" />
 	</Icone>
 );
 
 export const IconeGaleria = () => (
 	<Icone>
-		<rect x="3" y="5" width="18" height="14" rx="1" />
+		<rect x="3" y="5" width="18" height="14" />
 		<circle cx="8.5" cy="10" r="1.5" />
 		<path d="m4 18 5.5-4.5 3 2.5 3.5-3.5 5 4.5" />
 	</Icone>
@@ -56,16 +56,9 @@ export const IconeBaixar = () => (
 	</Icone>
 );
 
-export const IconeConversa = () => (
-	<Icone>
-		<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
-		<path d="M7.5 9.5h9M7.5 13h5.5" />
-	</Icone>
-);
-
 export const IconeEstilo = () => (
 	<Icone>
-		<rect x="4" y="4" width="16" height="16" rx="1" />
+		<rect x="4" y="4" width="16" height="16" />
 		<path d="M4 9.5c2.7-2.5 5.3 2.5 8 0s5.3 2.5 8 0M4 15c2.7-2.5 5.3 2.5 8 0s5.3 2.5 8 0" />
 	</Icone>
 );
@@ -87,8 +80,66 @@ export const IconeMicrofone = () => (
 
 export const IconeMarcado = ({ marcado }: { marcado: boolean }) => (
 	<Icone>
-		<rect x="4" y="4" width="16" height="16" rx="1" />
+		<rect x="4" y="4" width="16" height="16" />
 		{marcado && <path d="m8 12.2 3 3 5.2-6" />}
+	</Icone>
+);
+
+export const IconeSair = () => (
+	<Icone>
+		<path d="M13 4H5v16h8M10 12h10M16.5 8l4 4-4 4" />
+	</Icone>
+);
+
+export const IconeInstalar = () => (
+	<Icone>
+		<path d="M10 3H6v18h12v-4M14.5 3v9M11 9l3.5 3.5L18 9" />
+	</Icone>
+);
+
+export const IconeConta = () => (
+	<Icone>
+		<circle cx="12" cy="8" r="4" />
+		<path d="M4 20.5c.6-4 3.8-6 8-6s7.4 2 8 6" />
+	</Icone>
+);
+
+// Dois controles de correr, cada um em uma altura.
+export const IconeAjustes = () => (
+	<Icone>
+		<path d="M4 8h7M17 8h3M4 16h3M13 16h7" />
+		<circle cx="14" cy="8" r="2.5" />
+		<circle cx="10" cy="16" r="2.5" />
+	</Icone>
+);
+
+export const IconeLixeira = () => (
+	<Icone>
+		<path d="M4 6.5h16M9 6.5V3.5h6v3M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6" />
+	</Icone>
+);
+
+export const IconeDescer = () => (
+	<Icone>
+		<path d="M12 5v14M6 13l6 6 6-6" />
+	</Icone>
+);
+
+export const IconeAmpliar = () => (
+	<Icone>
+		<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+	</Icone>
+);
+
+export const IconeFechar = () => (
+	<Icone>
+		<path d="m5.5 5.5 13 13M18.5 5.5l-13 13" />
+	</Icone>
+);
+
+export const IconeAvancar = () => (
+	<Icone>
+		<path d="M5 12h14M13 6l6 6-6 6" />
 	</Icone>
 );
 

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { estiloLink } from "../components/botao";
+import { estiloMenu } from "../components/botao";
 import { Contato } from "../components/contato";
 import { ESTILO_INICIAL, Mostruario, tecidoDe } from "../components/mostruario";
 import { Pano } from "../components/tecido";
@@ -36,49 +36,42 @@ const TELAS = [
 	{
 		tela: "falar",
 		alt: "Tela da foto: a pessoa fala, e o pedido aparece escrito no campo",
-		corte: "aspect-[390/735]",
+		corte: "aspect-[390/712]",
 		titulo: "Fale, e o pedido se escreve",
-		texto:
-			"O texto aparece enquanto a pessoa fala. Ela confere, muda o que quiser e só então envia.",
+		texto: "Dá para conferir e mudar o texto antes de enviar.",
 	},
 	{
 		tela: "ideias",
-		alt: "Tela da conversa: quatro ideias para a sala, com duas marcadas",
-		corte: "aspect-[390/665]",
+		alt: "Aba de ideias da foto: quatro ideias para a sala, com duas marcadas",
+		corte: "aspect-[390/634]",
 		titulo: "Marque as ideias que combinam",
-		texto:
-			"Sem saber o que pedir? O app olha a foto e sugere de 3 a 5 mudanças. As marcadas aparecem juntas em uma imagem só.",
+		texto: "O app olha a foto e sugere de 3 a 5 mudanças.",
 	},
 	{
 		tela: "ambiente",
-		alt: "Tela do ambiente Sala, com as versões favoritas e a foto original",
+		alt: "Tela do ambiente Sala, com as versões favoritas penduradas e a foto original",
 		corte: "aspect-[390/585]",
 		titulo: "Tudo fica no cômodo",
-		texto:
-			"Foto, pedidos e versões ficam juntos na Sala, no Quarto ou na Varanda. As favoritas vêm primeiro.",
+		texto: "Foto, pedidos e versões juntos, com as favoritas primeiro.",
 	},
 ];
 
 const POR_DENTRO = [
 	{
 		titulo: "O cômodo continua o mesmo",
-		texto:
-			"Cada ajuste leva também a foto original como referência, para janelas, portas e proporções não irem mudando a cada pedido.",
+		texto: "Todo ajuste leva também a foto original como referência.",
 	},
 	{
 		titulo: "Dá para sair no meio",
-		texto:
-			"O pedido é gravado antes de começar. Se o celular apagar ou a internet cair, a imagem espera pronta na volta.",
+		texto: "Se a internet cair, a imagem espera pronta na volta.",
 	},
 	{
 		titulo: "A casa é de quem mora nela",
-		texto:
-			"As fotos ficam em um espaço privado e perdem a localização antes de sair do celular. Só entra quem foi convidado.",
+		texto: "As fotos são privadas e saem do celular sem a localização.",
 	},
 	{
 		titulo: "Barato de manter",
-		texto:
-			"Uma imagem custa cerca de 5 centavos de dólar e fica pronta em uns 15 segundos. O banco dorme quando ninguém usa.",
+		texto: "Cerca de 5 centavos de dólar e 15 segundos por imagem.",
 	},
 ];
 
@@ -110,8 +103,7 @@ function PaginaPublica() {
 								Do pedido à imagem, com palavras de casa
 							</h2>
 							<p className="mt-5 max-w-md text-xl">
-								Estas são telas do app, com a mesma sala de exemplo. Tudo foi
-								pensado para usar em pé, no meio do cômodo, com uma mão só.
+								Telas do app, com a mesma sala de exemplo.
 							</p>
 						</div>
 						{TELAS.map(({ tela, alt, corte, titulo, texto }) => (
@@ -154,10 +146,9 @@ function PaginaPublica() {
 								Fiz para a minha mãe, que vive imaginando a casa de outro jeito
 							</h2>
 							<p className="max-w-[62ch] text-xl">
-								Ela fotografava os cômodos e pedia ideias em um aplicativo de
-								conversa. O limite de uso fazia uma ideia levar dias, e as
-								imagens se perdiam no meio das mensagens. No Meu Canto, cada
-								ideia fica no cômodo a que pertence.
+								No aplicativo de conversa que ela usava, uma ideia levava dias e
+								as imagens se perdiam nas mensagens. Aqui, cada ideia fica no
+								cômodo a que pertence.
 							</p>
 						</div>
 						<dl className="mt-14 grid gap-x-12 gap-y-9 md:grid-cols-2 lg:mt-20">
@@ -176,8 +167,7 @@ function PaginaPublica() {
 							))}
 						</dl>
 						<p className="mt-14 max-w-[62ch]">
-							Feito com TanStack Start, React, Bun, Postgres e armazenamento no
-							Neon e modelos de imagem, texto e voz da OpenAI.
+							Feito com TanStack Start, React, Bun, Neon e OpenAI.
 						</p>
 					</div>
 				</section>
@@ -193,7 +183,7 @@ function PaginaPublica() {
 						</div>
 						<h2
 							id="titulo-contato"
-							className="relative rounded-canto bg-garrafa px-8 py-5 text-[2.125rem] lg:px-10 lg:py-7 lg:text-[2.75rem]"
+							className="relative bg-garrafa px-8 py-5 text-[2.125rem] lg:px-10 lg:py-7 lg:text-[2.75rem]"
 						>
 							Fale comigo
 						</h2>
@@ -201,8 +191,7 @@ function PaginaPublica() {
 					<div className="relative overflow-hidden px-4 py-14 lg:px-14 lg:py-24">
 						<div className="max-w-2xl">
 							<p className="mb-8 text-xl">
-								Quer saber mais sobre o projeto ou conversar sobre um trabalho?
-								Escreva por aqui.
+								Quer saber mais do projeto ou conversar sobre um trabalho?
 							</p>
 							<Contato />
 						</div>
@@ -215,11 +204,11 @@ function PaginaPublica() {
 					pelo próprio Meu Canto.
 				</p>
 				{portfolio && (
-					<a href={portfolio} className={estiloLink}>
+					<a href={portfolio} className={estiloMenu}>
 						Portfólio
 					</a>
 				)}
-				<Link to="/entrar" className={estiloLink}>
+				<Link to="/entrar" className={estiloMenu}>
 					Entrar
 				</Link>
 			</footer>

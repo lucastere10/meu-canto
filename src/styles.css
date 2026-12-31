@@ -28,9 +28,8 @@
   --color-mostarda: #e9b13b;
   --color-mostarda-clara: #f5c55a;
   --color-tinta: #1c2f2a;
+  --color-tinta-funda: #13211d;
   --color-aviso: #ffc9bb;
-
-  --radius-canto: 6px;
 }
 
 html {
@@ -38,6 +37,11 @@ html {
   color-scheme: dark;
   background: var(--color-garrafa);
   scrollbar-color: var(--color-feltro-claro) var(--color-garrafa);
+}
+
+/* Com a foto ampliada, a página de trás não rola. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
@@ -56,7 +60,8 @@ h2 {
   text-wrap: balance;
 }
 
-p {
+p,
+dd {
   text-wrap: pretty;
 }
 
@@ -93,6 +98,113 @@ p {
   clip-path: inset(0 0 1px);
 }
 
+/* A foto no centro e o pedido ao lado. No computador, a foto cresce até onde a
+   altura da janela deixa, e as amostras cabem embaixo dela sem rolar. */
+.mesa-foto {
+  aspect-ratio: var(--razao);
+  width: min(100%, 60dvh * var(--razao));
+}
+
+/* Nas ideias, o celular dá mais espaço para ler: a foto diminui, e as versões
+   esperam na outra aba. */
+@media (max-width: 47.99rem) {
+  .mesa-de-ideias .mesa-foto {
+    width: min(100%, 30dvh * var(--razao));
+  }
+
+  .mesa-de-ideias fieldset:has([name="amostra"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .mesa {
+    --pedido: 20rem;
+    --vao: 2rem;
+    display: grid;
+    grid-template-columns:
+      min(
+        max(22rem, 100dvh - 13rem) * var(--razao),
+        100% - var(--pedido) - var(--vao)
+      )
+      var(--pedido);
+    justify-content: center;
+    column-gap: var(--vao);
+  }
+
+  .mesa-foto {
+    width: 100%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .mesa {
+    --pedido: 26rem;
+    --vao: 3.5rem;
+  }
+}
+
+/* Fotos inteiras, em linhas da mesma altura. A sobra da última linha vai para o
+   ::after, e não para as fotos. */
+.galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 0.25rem;
+}
+
+.galeria > li {
+  flex: var(--razao) 1 calc(var(--altura) * var(--razao));
+  max-width: 100%;
+}
+
+.galeria::after {
+  content: "";
+  flex: 99 1 0;
+}
+
+/* Com o celular em pé, uma foto deitada ampliada ficaria do tamanho que já tinha.
+   Ela gira para ocupar a tela, como nos vídeos, e volta se o celular virar. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .foto-deitada {
+    inset: 50% auto auto 50%;
+    width: 100dvh;
+    height: 100dvw;
+    translate: -50% -50%;
+    rotate: 90deg;
+  }
+}
+
+/* O botão principal é um retalho: as pontas têm o corte da tesoura de picotar.
+   O fundo fica em ::before porque a máscara cortaria também o
+   contorno do foco. A cor vem de quem usa, em --pano. */
+@layer components {
+  .retalho {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .retalho::before {
+    --dente: 0.8125rem;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--pano);
+    transition: background-color 150ms;
+    mask:
+      conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 0 0 /
+        51% var(--dente) no-repeat round,
+      conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg)
+        100% 0 / 51% var(--dente) no-repeat round;
+  }
+
+  /* Preso na borda direita da foto: só a ponta de dentro é cortada. */
+  .retalho-na-borda::before {
+    mask: conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 0
+      0 / 100% var(--dente) no-repeat round;
+  }
+}
+
 /* Uma faixa do tecido desce pela foto e deixa a sala vestida. As duas animações
    têm o mesmo tempo, para a foto nova surgir logo acima da faixa. */
 .vestindo {
@@ -101,6 +213,11 @@ p {
 
 .pano-descendo {
   animation: descer 1100ms cubic-bezier(0.33, 0.8, 0.3, 1) both;
+}
+
+/* Na entrada, os panos caem um depois do outro. */
+.pano-pendurado {
+  animation: descer 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes vestir {
@@ -122,7 +239,8 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vestindo {
+  .vestindo,
+  .pano-pendurado {
     animation: none;
   }
 

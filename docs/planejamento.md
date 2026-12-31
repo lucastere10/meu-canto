@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 10, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev.com.br, na versão 1.0.0. No app publicado, falta usar o ditado, confirmar que um contato chega ao e-mail e instalar no celular dela.
+Versão 11, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev.com.br, na versão 1.1.0, que renovou o visual e reuniu a foto, as versões e as ideias em uma tela. No app publicado, falta usar o ditado, confirmar que um contato chega ao e-mail e, no celular dela, instalar o app e abrir uma foto em tela cheia.
 
 ## 1. O projeto
 
@@ -17,7 +17,7 @@ Versão 10, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev
 - Gerar uma imagem a partir de uma foto e de um pedido, escrito ou falado
 - Pedir ajustes em cima de uma imagem gerada
 - Comparar antes e depois, favoritar, baixar e compartilhar
-- Conversar com a IA para pedir ideias, dentro de cada ambiente
+- Pedir ideias à IA sobre cada foto
 - Usar estilos prontos e salvar os preferidos para reutilizar
 - Página pública com a ideia do projeto, link do portfólio e contato
 
@@ -82,7 +82,7 @@ Regras que evitam problemas:
 
 ### Conversa e estilos
 
-- A IA vê a foto escolhida, relê as 10 últimas perguntas do ambiente e conhece os estilos salvos.
+- A IA vê a foto escolhida, relê as 10 últimas perguntas sobre ela e conhece os estilos salvos.
 - As ideias formam um conjunto: combinam entre si, e cada uma mexe em uma parte do cômodo. Ela marca as que quiser, e "Ver como fica" cria uma imagem com todas.
 - O pedido completo vai para a IA; nas telas aparece só o resumo, com os títulos das ideias.
 - Quatro estilos já vêm prontos: Aconchegante, Industrial, Claro e leve e Natural. Ao personalizar um deles, o dela aparece no lugar.
@@ -125,9 +125,9 @@ O servidor confere a lista de e-mails antes de enviar o código e em cada geraç
 | `/entrar` | Pública | E-mail e código |
 | `/app` | Restrita | Lista de ambientes; é onde o PWA instalado abre |
 | `/app/ambientes/:id` | Restrita | Fotos e versões favoritas |
-| `/app/ambientes/:id/fotos/:foto` | Restrita | Pedidos e versões de uma foto |
-| `/app/ambientes/:id/versoes/:versao` | Restrita | Antes e depois, ajuste, favoritar, baixar e compartilhar |
-| `/app/ambientes/:id/conversa` | Restrita | Ideias para o ambiente, com a IA vendo a foto |
+| `/app/ambientes/:id/fotos/:foto` | Restrita | A foto e as versões: pedir mudança ou ideias, antes e depois, ajuste, favoritar, baixar e compartilhar |
+| `/app/ambientes/:id/versoes/:versao` | Restrita | Endereço antigo, que leva à versão na tela da foto |
+| `/app/ambientes/:id/conversa` | Restrita | Endereço antigo, que leva às ideias na tela da foto |
 | `/app/estilos` | Restrita | Estilos prontos e salvos |
 
 Todo pedido ao servidor é registrado, e o celular relata o que falhou antes de chegar a ele. O formato está no `README.md`.

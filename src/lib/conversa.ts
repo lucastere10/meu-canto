@@ -75,9 +75,9 @@ export const repetirPerguntaFn = createServerFn({ method: "POST" })
 
 export const obterConversaFn = createServerFn({ method: "GET" })
 	.middleware([exigirUsuario])
-	.validator(z.object({ ambienteId: z.string() }))
+	.validator(z.object({ fotoId: z.string() }))
 	.handler(async ({ context, data }) => {
-		const id = z.uuid().safeParse(data.ambienteId);
+		const id = z.uuid().safeParse(data.fotoId);
 		const conversa =
 			id.success &&
 			(await obterConversa(obterBanco(), context.usuarioId, id.data));
@@ -85,10 +85,10 @@ export const obterConversaFn = createServerFn({ method: "GET" })
 		return conversa;
 	});
 
-export const consultaConversa = (ambienteId: string) =>
+export const consultaConversa = (fotoId: string) =>
 	queryOptions({
-		queryKey: ["conversas", ambienteId],
-		queryFn: () => obterConversaFn({ data: { ambienteId } }),
+		queryKey: ["conversas", fotoId],
+		queryFn: () => obterConversaFn({ data: { fotoId } }),
 		refetchOnWindowFocus: "always",
 		refetchInterval: ({ state }) =>
 			state.data?.mensagens.some(({ status }) => status === "pendente")

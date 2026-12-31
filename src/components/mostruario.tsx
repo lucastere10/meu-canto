@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { acharPronto, ESTILOS_PRONTOS } from "../lib/estilos-prontos";
-import { estilos as estilosDeBotao } from "./botao";
-import { IconeTrocar } from "./icones";
+import { estiloMenu, estiloNaFoto, estilos as estilosDeBotao } from "./botao";
+import { IconeDescer, IconeTrocar } from "./icones";
 import { Pano } from "./tecido";
 
 type EstiloId = (typeof ESTILOS_PRONTOS)[number]["id"];
@@ -105,14 +105,14 @@ export function Mostruario({
 						</div>
 					</div>
 				)}
-				<div className="absolute right-4 bottom-4 flex flex-col items-end gap-2.5">
-					<p className="rounded-canto bg-tinta/85 px-3 py-1 text-[1.0625rem]">
+				<div className="absolute right-0 bottom-0 flex items-center gap-2">
+					<p className="bg-tinta/85 px-3 py-1 text-[1.0625rem]">
 						Sala de exemplo
 					</p>
 					<button
 						type="button"
 						onClick={() => mostrar(vestida ? "antes" : estilo)}
-						className="inline-flex min-h-14 items-center gap-2.5 rounded-canto bg-linha px-4 text-xl font-semibold text-tinta transition-colors duration-150 hover:bg-linha-suave active:bg-linha-suave"
+						className={estiloNaFoto}
 					>
 						<IconeTrocar />
 						{vestida ? "Ver antes" : "Ver depois"}
@@ -120,7 +120,7 @@ export function Mostruario({
 				</div>
 			</div>
 
-			<header className="absolute top-0 left-0 w-full bg-garrafa lg:w-auto lg:rounded-br-canto">
+			<header className="absolute top-0 left-0 w-full bg-garrafa lg:w-auto">
 				<nav
 					aria-label="Principal"
 					className="flex min-h-16 items-center gap-7 px-4 lg:px-14"
@@ -165,7 +165,7 @@ export function Mostruario({
 						/>
 						<span className="picotado absolute inset-0 -translate-y-12 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-9 peer-checked:translate-y-0 lg:-translate-y-40 lg:group-hover:-translate-y-36 lg:peer-checked:translate-y-0">
 							<Pano padrao={TECIDO[id]} />
-							<span className="absolute bottom-9 left-1/2 flex h-30 w-9 -translate-x-1/2 items-center justify-center rounded-canto bg-garrafa text-[1.0625rem] font-semibold whitespace-nowrap [writing-mode:vertical-rl] group-has-checked:bg-linha group-has-checked:text-tinta group-has-focus-visible:outline-3 group-has-focus-visible:outline-mostarda @min-[8.5rem]:right-3 @min-[8.5rem]:left-3 @min-[8.5rem]:h-12 @min-[8.5rem]:w-auto @min-[8.5rem]:translate-x-0 @min-[8.5rem]:[writing-mode:horizontal-tb]">
+							<span className="absolute bottom-9 left-1/2 flex h-30 w-9 -translate-x-1/2 items-center justify-center bg-garrafa text-[1.0625rem] font-semibold whitespace-nowrap [writing-mode:vertical-rl] group-has-checked:bg-linha group-has-checked:text-tinta group-has-focus-visible:outline-3 group-has-focus-visible:outline-mostarda @min-[8.5rem]:right-3 @min-[8.5rem]:left-3 @min-[8.5rem]:h-12 @min-[8.5rem]:w-auto @min-[8.5rem]:translate-x-0 @min-[8.5rem]:[writing-mode:horizontal-tb]">
 								{nome}
 							</span>
 						</span>
@@ -173,19 +173,23 @@ export function Mostruario({
 				))}
 			</fieldset>
 
-			<div className="relative bg-garrafa px-4 pt-6 pb-8 lg:mt-auto lg:w-[min(48vw,43rem)] lg:rounded-tr-canto lg:pt-9 lg:pr-12 lg:pb-10 lg:pl-14">
+			<div className="relative bg-garrafa px-4 pt-6 pb-8 lg:mt-auto lg:w-[min(48vw,43rem)] lg:pt-9 lg:pr-12 lg:pb-10 lg:pl-14">
 				<h1 className="text-[clamp(2.5rem,4.3vw,4.25rem)]">
 					Escolha um tecido e veja a sala mudar
 				</h1>
 				<p className="mt-4 text-xl">
-					No Meu Canto, você fotografa um cômodo, conta o que imagina e vê como
-					ele pode ficar.
+					Fotografe um cômodo, conte o que imagina e veja como ele pode ficar.
 				</p>
-				<div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+				<div className="mt-6 flex flex-wrap gap-3">
 					<a href="#contato" className={estilosDeBotao.principal}>
 						Falar comigo
 					</a>
-					<a href="#como-funciona" className={estiloMenu}>
+					{/* No computador, o menu do alto já traz este caminho. */}
+					<a
+						href="#como-funciona"
+						className={`${estilosDeBotao.secundario} mx-0! sm:hidden`}
+					>
+						<IconeDescer />
 						Como funciona
 					</a>
 				</div>
@@ -193,6 +197,3 @@ export function Mostruario({
 		</section>
 	);
 }
-
-const estiloMenu =
-	"inline-flex min-h-12 items-center font-semibold underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors duration-150 hover:decoration-mostarda";
