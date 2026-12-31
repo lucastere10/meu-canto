@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 10, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev.com.br, na versão 1.0.0. No app publicado, falta usar o ditado, confirmar que um contato chega ao e-mail e instalar no celular dela.
+Versão 11, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev.com.br, na versão 1.1.0, que renovou o visual e reuniu a foto, as versões e as ideias em uma tela. No app publicado, falta usar o ditado, confirmar que um contato chega ao e-mail e, no celular dela, instalar o app e abrir uma foto em tela cheia.
 
 ## 1. O projeto
 
