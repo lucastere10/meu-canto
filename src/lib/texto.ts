@@ -8,6 +8,18 @@ export const contarFotos = (total: number) =>
 export const contarVersoes = (total: number) =>
 	total === 1 ? "1 versão" : `${total} versões`;
 
+const emLista = new Intl.ListFormat("pt-BR", { type: "conjunction" });
+
+// As ideias marcadas na conversa chegam como "Tapete macio + Luz quente".
+export const escreverPedido = (pedido: string) =>
+	emLista.format(
+		pedido
+			.split(" + ")
+			.map((ideia, posicao) =>
+				posicao === 0 ? ideia : ideia.charAt(0).toLowerCase() + ideia.slice(1),
+			),
+	);
+
 export const MENSAGEM_DE_RECUSA = {
 	limite: "As imagens deste mês acabaram. No dia 1º você pode criar mais.",
 	nao_encontrada: "Esta foto não existe mais.",
@@ -74,6 +86,15 @@ const formatoDeData = new Intl.DateTimeFormat("pt-BR", {
 });
 
 export const escreverData = (data: Date) => formatoDeData.format(data);
+
+const formatoCurto = new Intl.DateTimeFormat("pt-BR", {
+	day: "numeric",
+	month: "short",
+	timeZone: "America/Sao_Paulo",
+});
+
+// Cabe embaixo de uma foto em pé, no celular.
+export const escreverDataCurta = (data: Date) => formatoCurto.format(data);
 
 export const enderecoDaFoto = (
 	imagemId: string,

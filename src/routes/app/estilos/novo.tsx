@@ -44,10 +44,10 @@ function NovoEstilo() {
 	}, [versao, descrever]);
 
 	return (
-		<Tela estreita topo={<Voltar to="/app/estilos">Estilos</Voltar>}>
+		<Tela largura="estreita" topo={<Voltar to="/app/estilos">Estilos</Voltar>}>
 			<h1 className="mt-3 mb-4 text-[2.125rem]">Novo estilo</h1>
 			{versao && (
-				<div className="mb-6 overflow-hidden rounded-canto bg-feltro">
+				<div className="mb-6 overflow-hidden bg-feltro">
 					<img
 						src={enderecoDaFoto(versao, "miniatura")}
 						alt="Versão de onde vem o estilo"

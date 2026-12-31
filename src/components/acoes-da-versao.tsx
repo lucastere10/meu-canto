@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
-import { consultaVersao, marcarFavoritaFn } from "../lib/geracoes";
+import { type ReactNode, useEffect, useState } from "react";
+import { consultaFoto, marcarFavoritaFn } from "../lib/geracoes";
 import { enderecoDaFoto, nomeDoArquivo } from "../lib/texto";
-import { estiloLink } from "./botao";
+import { estilos } from "./botao";
 import {
 	IconeBaixar,
 	IconeCompartilhar,
@@ -12,17 +12,18 @@ import {
 	IconeEstilo,
 } from "./icones";
 
-const estilo =
-	"flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-canto bg-feltro px-2 py-2 text-[1.0625rem] font-semibold transition-colors duration-150 hover:bg-feltro-claro active:bg-feltro-claro disabled:opacity-60";
-
 export function AcoesDaVersao({
+	fotoId,
 	versaoId,
 	favorita,
 	ambiente,
+	children,
 }: {
+	fotoId: string;
 	versaoId: string;
 	favorita: boolean;
 	ambiente: string;
+	children?: ReactNode;
 }) {
 	const queryClient = useQueryClient();
 	const marcar = useServerFn(marcarFavoritaFn);
@@ -38,11 +39,22 @@ export function AcoesDaVersao({
 	}, []);
 
 	async function favoritar() {
-		const { queryKey } = consultaVersao(versaoId);
+		const { queryKey } = consultaFoto(fotoId);
 		const trocar = (valor: boolean) =>
 			queryClient.setQueryData(
 				queryKey,
-				(versao) => versao && { ...versao, favorita: valor },
+				(foto) =>
+					foto && {
+						...foto,
+						geracoes: foto.geracoes.map((geracao) => ({
+							...geracao,
+							versoes: geracao.versoes.map((versao) =>
+								versao.id === versaoId
+									? { ...versao, favorita: valor }
+									: versao,
+							),
+						})),
+					},
 			);
 		setErro("");
 		// Muda na hora e volta atrás se o servidor não confirmar.
@@ -73,35 +85,40 @@ export function AcoesDaVersao({
 
 	return (
 		<div>
-			<div className="grid auto-cols-fr grid-flow-col gap-2.5">
+			<div className="flex flex-wrap gap-x-5">
 				<button
 					type="button"
 					aria-pressed={favorita}
 					onClick={favoritar}
-					className={estilo}
+					className={estilos.secundario}
 				>
 					<IconeCoracao cheio={favorita} />
 					{favorita ? "Favorita" : "Favoritar"}
 				</button>
 				{podeCompartilhar && (
-					<button type="button" onClick={compartilhar} className={estilo}>
+					<button
+						type="button"
+						onClick={compartilhar}
+						className={estilos.secundario}
+					>
 						<IconeCompartilhar />
 						Compartilhar
 					</button>
 				)}
-				<a href={endereco} download={arquivo} className={estilo}>
+				<a href={endereco} download={arquivo} className={estilos.secundario}>
 					<IconeBaixar />
 					Baixar
 				</a>
+				<Link
+					to="/app/estilos/novo"
+					search={{ versao: versaoId }}
+					className={estilos.secundario}
+				>
+					<IconeEstilo />
+					Guardar estilo
+				</Link>
+				{children}
 			</div>
-			<Link
-				to="/app/estilos/novo"
-				search={{ versao: versaoId }}
-				className={`${estiloLink} mt-3`}
-			>
-				<IconeEstilo />
-				Guardar este estilo para usar de novo
-			</Link>
 			<p role="alert" className="mt-3 text-aviso empty:hidden">
 				{erro}
 			</p>

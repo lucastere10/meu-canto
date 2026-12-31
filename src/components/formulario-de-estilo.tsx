@@ -59,11 +59,10 @@ export function FormularioDeEstilo({
 				autoCapitalize="sentences"
 				className={estiloCampo}
 			/>
-			<label htmlFor="descricao" className="mt-2 text-xl">
-				Como ele é? Cores, materiais, luz...
-			</label>
 			<CampoDeTexto
 				id="descricao"
+				rotulo="Como ele é?"
+				placeholder="Cores, materiais, luz..."
 				valor={descricao}
 				aoMudar={setDescricao}
 				maxLength={TAMANHO_DA_DESCRICAO}

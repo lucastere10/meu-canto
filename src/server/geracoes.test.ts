@@ -265,6 +265,7 @@ describe("versões", () => {
 
 		const ambiente = await obterAmbiente(banco, MAE, ambienteId);
 		expect(ambiente?.favoritas.map((v) => v.id)).toEqual([id]);
+		expect(ambiente?.favoritas[0].fotoId).toBe(fotoId);
 		expect(ambiente?.fotos).toHaveLength(1);
 		expect(ambiente?.fotos[0]).toMatchObject({
 			versoes: 2,

@@ -1,9 +1,14 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { Botao, estiloLink, estilos } from "../../../components/botao";
+import { type CSSProperties, useEffect } from "react";
+import { Botao, estilos } from "../../../components/botao";
 import { EscolherFoto } from "../../../components/escolher-foto";
-import { IconeConversa } from "../../../components/icones";
+import {
+	IconeAjustes,
+	IconeFechar,
+	IconeTrocar,
+} from "../../../components/icones";
+import { Pendurada } from "../../../components/pendurada";
 import { Amostra, FaixaDeEnvio } from "../../../components/tecido";
 import { Tela, Voltar } from "../../../components/tela";
 import { consultaAmbiente } from "../../../lib/ambientes";
@@ -17,7 +22,7 @@ import {
 import {
 	contarVersoes,
 	enderecoDaFoto,
-	escreverData,
+	escreverDataCurta,
 } from "../../../lib/texto";
 
 export const Route = createFileRoute("/app/ambientes/$ambienteId/")({
@@ -52,27 +57,18 @@ function PaginaDoAmbiente() {
 						<Link
 							to="/app/ambientes/$ambienteId/ajustes"
 							params={{ ambienteId }}
-							className={estiloLink}
+							className={estilos.secundario}
 						>
+							<IconeAjustes />
 							Ajustes
 						</Link>
 					</div>
-					<div className="mt-3 mb-5 flex items-center gap-3.5">
-						<Amostra padrao={ambiente.padrao} />
+					<div className="mt-2 mb-6 flex items-center gap-4">
+						<Amostra padrao={ambiente.padrao} className="size-[5.5rem]" />
 						<h1 className="min-w-0 text-[2.125rem] break-words">
 							{ambiente.nome}
 						</h1>
 					</div>
-					{ambiente.fotos.length > 0 && (
-						<Link
-							to="/app/ambientes/$ambienteId/conversa"
-							params={{ ambienteId }}
-							className={`${estilos.secundario} mb-6 w-full sm:w-auto`}
-						>
-							<IconeConversa />
-							Pedir ideias
-						</Link>
-					)}
 				</header>
 			}
 			acoes={<EscolherFoto ambienteId={ambienteId} />}
@@ -98,67 +94,86 @@ function PaginaDoAmbiente() {
 			)}
 
 			{ambiente.favoritas.length > 0 && (
-				<>
-					<h2 className="mb-3 text-[1.625rem]">Favoritas</h2>
-					<ul className="mb-8 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
+				<section aria-labelledby="favoritas" className="mb-7">
+					<h2 id="favoritas" className="mb-3 text-[1.625rem]">
+						Favoritas
+					</h2>
+					<ul className="-mx-4 flex gap-2 overflow-x-auto border-t-2 border-feltro-claro px-4 [scrollbar-width:thin] sm:mx-0 sm:px-0">
 						{ambiente.favoritas.map((versao, posicao) => (
-							<li key={versao.id}>
+							<li key={versao.id} className="shrink-0">
 								<Link
-									to="/app/ambientes/$ambienteId/versoes/$versaoId"
-									params={{ ambienteId, versaoId: versao.id }}
-									className="block overflow-hidden rounded-canto transition-opacity duration-150 hover:opacity-90"
+									to="/app/ambientes/$ambienteId/fotos/$imagemId"
+									params={{ ambienteId, imagemId: versao.fotoId }}
+									search={{ versao: versao.id }}
+									className="group relative block h-40 w-28 overflow-hidden focus-visible:-outline-offset-3 sm:h-52 sm:w-[8.75rem]"
 								>
-									<img
-										src={enderecoDaFoto(versao.id, "miniatura")}
-										alt={`Versão favorita ${posicao + 1} de ${ambiente.nome}`}
-										width={versao.largura}
-										height={versao.altura}
-										className="aspect-[4/3] w-full bg-tinta/40 object-cover"
-									/>
+									<Pendurada>
+										<img
+											src={enderecoDaFoto(versao.id, "miniatura")}
+											alt={`Versão favorita ${posicao + 1} de ${ambiente.nome}`}
+											className="size-full bg-tinta/40 object-cover"
+										/>
+									</Pendurada>
 								</Link>
 							</li>
 						))}
 					</ul>
-					<h2 className="mb-3 text-[1.625rem]">Fotos</h2>
-				</>
+				</section>
 			)}
 
 			{ambiente.fotos.length > 0 ? (
-				<ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-3">
-					{ambiente.fotos.map((foto, posicao) => (
-						<li key={foto.id} className="first:col-span-2">
-							<Link
-								to="/app/ambientes/$ambienteId/fotos/$imagemId"
-								params={{ ambienteId, imagemId: foto.id }}
-								className="block overflow-hidden rounded-canto bg-feltro transition-colors duration-150 hover:bg-feltro-claro"
+				<section aria-labelledby="fotos">
+					<h2
+						id="fotos"
+						className={
+							ambiente.favoritas.length > 0 ? "mb-3 text-[1.625rem]" : "sr-only"
+						}
+					>
+						Fotos
+					</h2>
+					<ul
+						className={`galeria ${ambiente.fotos.length === 1 ? "[--altura:min(24rem,55dvh)]" : "[--altura:9rem] sm:[--altura:14rem]"}`}
+					>
+						{ambiente.fotos.map((foto, posicao) => (
+							<li
+								key={foto.id}
+								style={
+									{ "--razao": foto.largura / foto.altura } as CSSProperties
+								}
 							>
-								<img
-									src={enderecoDaFoto(foto.id, "miniatura")}
-									alt={`Foto de ${ambiente.nome}`}
-									width={foto.largura}
-									height={foto.altura}
-									loading={posicao > 3 ? "lazy" : undefined}
-									className="aspect-[4/3] w-full bg-tinta/40 object-cover"
-								/>
-								<span className="block px-3 py-2 text-[1.0625rem] text-linha-suave">
-									{escreverData(foto.criadoEm)}
-									{(foto.emAndamento || foto.versoes > 0) && (
-										<span className="block font-semibold text-linha">
-											{foto.emAndamento
-												? "Criando imagem..."
-												: contarVersoes(foto.versoes)}
-										</span>
-									)}
-								</span>
-							</Link>
-						</li>
-					))}
-				</ul>
+								<Link
+									to="/app/ambientes/$ambienteId/fotos/$imagemId"
+									params={{ ambienteId, imagemId: foto.id }}
+									className="block transition-opacity duration-150 hover:opacity-90"
+								>
+									<img
+										src={enderecoDaFoto(foto.id, "miniatura")}
+										alt={`Foto de ${ambiente.nome}`}
+										width={foto.largura}
+										height={foto.altura}
+										loading={posicao > 5 ? "lazy" : undefined}
+										className="h-auto w-full bg-tinta/40"
+									/>
+									<span className="block pt-2 text-[1.0625rem] leading-snug text-linha-suave">
+										{escreverDataCurta(foto.criadoEm)}
+										{(foto.emAndamento || foto.versoes > 0) && (
+											<span className="block font-semibold text-linha">
+												{foto.emAndamento
+													? "Criando imagem..."
+													: contarVersoes(foto.versoes)}
+											</span>
+										)}
+									</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+				</section>
 			) : (
 				envios.length === 0 && (
 					<p className="max-w-md text-xl">
-						Tire uma foto de como este ambiente está hoje. De um canto do
-						cômodo, com a luz acesa ou a cortina aberta, aparece mais.
+						Tire uma foto de como está hoje. De um canto do cômodo e com
+						bastante luz, aparece mais.
 					</p>
 				)
 			)}
@@ -169,7 +184,7 @@ function PaginaDoAmbiente() {
 function FotoEmEnvio({ envio, padrao }: { envio: Envio; padrao: number }) {
 	const queryClient = useQueryClient();
 	return (
-		<div className="overflow-hidden rounded-canto bg-feltro">
+		<div className="overflow-hidden bg-feltro">
 			{envio.erro?.podeRepetir !== false && (
 				<img
 					src={envio.previa}
@@ -180,22 +195,20 @@ function FotoEmEnvio({ envio, padrao }: { envio: Envio; padrao: number }) {
 			{envio.erro ? (
 				<div role="alert" className="flex flex-col gap-3 p-3.5">
 					<p className="text-aviso">{envio.erro.texto}</p>
-					<div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+					<div className="flex flex-wrap gap-x-9">
 						{envio.erro.podeRepetir && (
 							<Botao
 								estilo="secundario"
 								onClick={() => tentarDeNovo(queryClient, envio.id)}
 							>
+								<IconeTrocar />
 								Tentar de novo
 							</Botao>
 						)}
-						<button
-							type="button"
-							onClick={() => descartarEnvio(envio.id)}
-							className={estiloLink}
-						>
+						<Botao estilo="secundario" onClick={() => descartarEnvio(envio.id)}>
+							<IconeFechar />
 							Descartar
-						</button>
+						</Botao>
 					</div>
 				</div>
 			) : (

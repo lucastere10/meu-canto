@@ -1,53 +1,71 @@
 import { useState } from "react";
 import { enderecoDaFoto } from "../lib/texto";
+import { Ampliar } from "./ampliar";
+import { estiloNaFoto } from "./botao";
 import { IconeTrocar } from "./icones";
 
+// Ocupa a moldura de quem o usa, que é "relative" e tem a proporção da foto.
 export function AntesEDepois({
 	antesId,
 	depoisId,
-	largura,
-	altura,
+	deitada,
 	nome,
+	recemChegada,
 }: {
 	antesId: string;
 	depoisId: string;
-	largura: number;
-	altura: number;
+	deitada: boolean;
 	nome: string;
+	recemChegada: boolean;
 }) {
 	const [antes, setAntes] = useState(false);
-	const proporcao = largura / altura;
-	const imagem = "absolute inset-0 size-full bg-tinta/40 object-cover";
+	const [carregada, setCarregada] = useState(false);
 
-	return (
-		<div
-			className="relative mx-auto w-full overflow-hidden rounded-canto"
-			style={{ aspectRatio: proporcao, maxWidth: `${75 * proporcao}dvh` }}
-		>
-			{/* As duas já ficam carregadas, para a troca ser na hora. */}
-			<img
-				src={enderecoDaFoto(depoisId, "original")}
-				alt={`${nome}, depois da mudança`}
-				aria-hidden={antes}
-				className={imagem}
-			/>
+	// As duas já ficam carregadas, para a troca ser na hora.
+	const fotos = (encaixe: string, revelar = "") => (
+		<>
 			<img
 				src={enderecoDaFoto(antesId, "original")}
 				alt={`${nome}, antes da mudança`}
 				aria-hidden={!antes}
-				className={`${imagem} transition-opacity duration-200 ${antes ? "" : "opacity-0"}`}
+				className={`absolute inset-0 size-full ${encaixe}`}
 			/>
-			<output className="absolute top-3 left-3 rounded-canto bg-tinta/85 px-3 py-1 font-semibold">
-				{antes ? "Antes" : "Depois"}
+			<img
+				// Vinda do cache, ela pode terminar antes de a tela estar pronta para ouvir.
+				ref={(imagem) => {
+					if (imagem?.complete) setCarregada(true);
+				}}
+				onLoad={() => setCarregada(true)}
+				src={enderecoDaFoto(depoisId, "original")}
+				alt={`${nome}, depois da mudança`}
+				aria-hidden={antes}
+				className={`absolute inset-0 size-full transition-opacity duration-200 ${encaixe} ${antes || !carregada ? "opacity-0" : revelar}`}
+			/>
+		</>
+	);
+
+	const trocar = (
+		<button
+			type="button"
+			onClick={() => setAntes((atual) => !atual)}
+			className={estiloNaFoto}
+		>
+			<IconeTrocar />
+			{antes ? "Ver depois" : "Ver antes"}
+		</button>
+	);
+
+	return (
+		<>
+			{fotos("object-cover", recemChegada ? "vestindo" : "")}
+			<Ampliar nome={`${nome}, antes e depois`} deitada={deitada} acao={trocar}>
+				{fotos("object-contain")}
+			</Ampliar>
+			{/* A versão dispensa etiqueta; quem precisa dela é a foto de antes. */}
+			<output className="pointer-events-none absolute top-0 left-0 flex min-h-12 items-center bg-tinta/75 px-3.5 font-semibold empty:hidden">
+				{antes && "Antes"}
 			</output>
-			<button
-				type="button"
-				onClick={() => setAntes((atual) => !atual)}
-				className="absolute right-3 bottom-3 inline-flex min-h-14 items-center gap-2.5 rounded-canto bg-linha px-4 text-xl font-semibold text-tinta transition-colors duration-150 hover:bg-linha-suave active:bg-linha-suave"
-			>
-				<IconeTrocar />
-				{antes ? "Ver depois" : "Ver antes"}
-			</button>
-		</div>
+			<div className="absolute right-0 bottom-0">{trocar}</div>
+		</>
 	);
 }

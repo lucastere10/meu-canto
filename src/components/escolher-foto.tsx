@@ -14,11 +14,11 @@ export function EscolherFoto({ ambienteId }: { ambienteId: string }) {
 	}
 
 	const rotulo =
-		"relative cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-mostarda";
+		"has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-mostarda";
 
 	return (
-		<div className="flex w-full gap-3">
-			<label className={`${estilos.principal} ${rotulo} flex-1`}>
+		<>
+			<label className={`${estilos.principal} ${rotulo}`}>
 				<IconeCamera />
 				Tirar foto
 				<input
@@ -40,6 +40,6 @@ export function EscolherFoto({ ambienteId }: { ambienteId: string }) {
 					className="sr-only"
 				/>
 			</label>
-		</div>
+		</>
 	);
 }

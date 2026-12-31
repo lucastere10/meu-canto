@@ -19,7 +19,7 @@ export function PedirMudanca({
 	baseId: string;
 	rotulo: string;
 	acao: string;
-	aoPedir: (fotoId: string) => unknown;
+	aoPedir: (geracaoId: string) => unknown;
 }) {
 	const id = useId();
 	const queryClient = useQueryClient();
@@ -56,7 +56,7 @@ export function PedirMudanca({
 			void queryClient.invalidateQueries({ queryKey: ["ambientes"] });
 			setTexto("");
 			setEstiloId(undefined);
-			await aoPedir(resultado.fotoId);
+			await aoPedir(resultado.geracaoId);
 		} catch {
 			setErro("O pedido não foi enviado. Confira a internet e tente de novo.");
 		} finally {
@@ -66,23 +66,21 @@ export function PedirMudanca({
 
 	return (
 		<form onSubmit={enviar} noValidate className="flex flex-col gap-3.5">
-			<label htmlFor={id} className="text-xl">
-				{rotulo}
-			</label>
 			<CampoDeTexto
 				id={id}
+				rotulo={rotulo}
 				valor={texto}
 				aoMudar={setTexto}
 				maxLength={TAMANHO_DO_PEDIDO}
 				ditado={ditado}
-				rows={3}
+				rows={2}
 				aria-invalid={Boolean(erro)}
 				aria-describedby={`${id}-erro`}
-				className="max-h-72 min-h-28!"
+				className="max-h-56 min-h-22!"
 			/>
-			<fieldset className="mt-1 flex flex-wrap gap-2.5">
-				<legend className="mb-2.5 text-linha-suave">
-					Escolha um estilo, se quiser
+			<fieldset className="flex flex-wrap gap-2">
+				<legend className="mb-2 text-linha-suave">
+					Com um estilo, se quiser
 				</legend>
 				{estilos.map(({ id: opcaoId, nome }) => (
 					<button
@@ -106,8 +104,8 @@ export function PedirMudanca({
 			</p>
 			{/* Enquanto ela fala, a ação da tela é terminar o ditado. */}
 			{!ditado.ativo && (
-				<Botao type="submit" disabled={ocupado} className="sm:self-start">
-					{ocupado ? "Enviando o pedido..." : acao}
+				<Botao type="submit" disabled={ocupado} className="mt-1">
+					{ocupado ? "Enviando..." : acao}
 				</Botao>
 			)}
 		</form>

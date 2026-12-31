@@ -1,33 +1,43 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { estiloLink } from "./botao";
+import { estilos } from "./botao";
 import { IconeVoltar } from "./icones";
 
-// Moldura comum das telas do app: topo, conteúdo e ações fixas embaixo.
+const LARGURAS = {
+	// Formulários e listas de texto.
+	estreita: "max-w-xl",
+	// Galerias.
+	media: "max-w-5xl",
+	// Telas em que a foto divide o espaço com outra coisa.
+	larga: "max-w-7xl",
+};
+
+// Moldura comum das telas do app: topo, conteúdo e ações fixas embaixo, ao
+// alcance do polegar. Em telas maiores, elas vêm logo depois do conteúdo.
 export function Tela({
 	topo,
 	acoes,
-	estreita = false,
+	largura = "media",
 	children,
 }: {
 	topo?: ReactNode;
 	acoes?: ReactNode;
-	estreita?: boolean;
+	largura?: keyof typeof LARGURAS;
 	children: ReactNode;
 }) {
-	const largura = estreita ? "max-w-xl" : "max-w-5xl";
+	const limite = LARGURAS[largura];
 	return (
 		<main className="flex min-h-dvh flex-col">
 			<div
-				className={`mx-auto flex w-full flex-1 flex-col px-4 pt-3 pb-8 ${largura}`}
+				className={`mx-auto flex w-full flex-1 flex-col px-4 pt-3 pb-8 ${acoes ? "sm:flex-none" : ""} ${limite}`}
 			>
 				{topo}
 				{children}
 			</div>
 			{acoes && (
-				<div className="sticky bottom-0 bg-garrafa pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				<div className="sticky bottom-0 z-10 bg-garrafa pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
 					<div
-						className={`mx-auto flex w-full flex-col gap-3 px-4 sm:flex-row ${largura}`}
+						className={`mx-auto flex w-full items-center justify-between gap-3 px-4 sm:justify-start ${limite}`}
 					>
 						{acoes}
 					</div>
@@ -42,7 +52,7 @@ export function Voltar({
 	...link
 }: Pick<LinkProps, "to" | "params"> & { children: ReactNode }) {
 	return (
-		<Link {...link} className={`${estiloLink} self-start`}>
+		<Link {...link} className={estilos.secundario}>
 			<IconeVoltar />
 			{children}
 		</Link>

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Armazenamento } from "./armazenamento.server";
 import type * as esquema from "./db/esquema.server";
-import { ambientes, geracoes, imagens } from "./db/esquema.server";
+import { ambientes, geracoes, imagens, mensagens } from "./db/esquema.server";
 import { registrar } from "./registro.server";
 
 // Aceita tanto o Postgres real quanto o usado nos testes.
@@ -129,7 +129,15 @@ export async function obterAmbiente(
 					),
 				};
 			}),
-		favoritas: todas.filter((imagem) => imagem.favorita).map(resumir),
+		favoritas: todas
+			.filter((imagem) => imagem.favorita)
+			.map((imagem) => ({
+				...resumir(imagem),
+				// A foto em que a versão nasceu, que é onde ela aparece.
+				fotoId:
+					pedidos.find(({ id }) => id === imagem.geracaoId)?.fotoId ??
+					imagem.id,
+			})),
 	};
 }
 
@@ -277,6 +285,8 @@ export async function excluirFoto(
 		imagemId,
 		...versoes.map((versao) => versao.id),
 	]);
+	// Sem a foto, as ideias sobre ela não apareceriam em lugar nenhum.
+	await banco.delete(mensagens).where(eq(mensagens.fotoId, imagemId));
 	await banco.delete(imagens).where(eq(imagens.id, imagemId));
 
 	// Um pedido sem nenhuma opção restante não tem mais o que mostrar.

@@ -10,8 +10,8 @@ import {
 } from "../lib/gravador";
 import { mensagemDe, relatar } from "../lib/telemetria";
 import { MENSAGEM_DE_DITADO } from "../lib/texto";
-import { Botao, estiloCampo, estiloLink, estiloOpcao } from "./botao";
-import { IconeMicrofone } from "./icones";
+import { Botao, estiloCampo, estilos } from "./botao";
+import { IconeFechar, IconeMicrofone, IconeTrocar } from "./icones";
 import { FaixaDeVoz, FaixaEmTrabalho } from "./tecido";
 
 type Estado = "parado" | "abrindo" | "ouvindo" | "escrevendo";
@@ -222,10 +222,10 @@ export function BotaoDeDitar({
 			ref={ditado.foco}
 			type="button"
 			onClick={ditado.comecar}
-			className={`${estiloOpcao} inline-flex items-center gap-2.5 self-start`}
+			className={estilos.secundario}
 		>
 			<IconeMicrofone />
-			{temTexto ? "Falar mais um pouco" : "Falar em vez de escrever"}
+			{temTexto ? "Falar mais" : "Falar"}
 		</button>
 	);
 }
@@ -239,7 +239,7 @@ export function PainelDoDitado({
 }) {
 	const { estado, gravacao, foco } = ditado;
 	return (
-		<div className="w-full overflow-hidden rounded-canto bg-feltro">
+		<div className="w-full overflow-hidden bg-feltro">
 			{estado === "escrevendo" ? (
 				<FaixaEmTrabalho padrao={padrao} rotulo="Escrevendo o que você disse" />
 			) : (
@@ -254,24 +254,19 @@ export function PainelDoDitado({
 					{estado === "ouvindo" && "Ouvindo. Pode falar."}
 					{estado === "escrevendo" && "Escrevendo o que você disse..."}
 				</output>
-				<div className="flex gap-3">
+				<div className="flex items-center justify-between gap-3">
 					{/* A chave devolve o foco ao botão certo quando a etapa muda. */}
 					<Botao
 						key={estado}
 						ref={estado === "ouvindo" ? undefined : foco}
 						estilo="secundario"
 						onClick={ditado.cancelar}
-						className="flex-1"
 					>
+						<IconeFechar />
 						Cancelar
 					</Botao>
 					{estado === "ouvindo" && (
-						<Botao
-							key="terminei"
-							ref={foco}
-							onClick={gravacao?.parar}
-							className="flex-1"
-						>
+						<Botao key="terminei" ref={foco} onClick={gravacao?.parar}>
 							Terminei
 						</Botao>
 					)}
@@ -339,8 +334,9 @@ export function AvisosDoDitado({
 					<button
 						type="button"
 						onClick={ditado.tentarDeNovo}
-						className={estiloLink}
+						className={estilos.secundario}
 					>
+						<IconeTrocar />
 						Tentar de novo
 					</button>
 				)}

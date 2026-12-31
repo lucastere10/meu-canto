@@ -28,7 +28,7 @@ function Ajustes() {
 
 	return (
 		<Tela
-			estreita
+			largura="estreita"
 			topo={
 				<Voltar to="/app/ambientes/$ambienteId" params={{ ambienteId }}>
 					{ambiente.nome}

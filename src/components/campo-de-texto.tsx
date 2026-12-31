@@ -7,11 +7,20 @@ import {
 } from "./ditado";
 
 // Campo de texto longo que também aceita a fala.
-export function CampoDeTexto(props: ComponentProps<typeof AreaDeTexto>) {
-	const { valor, maxLength, ditado } = props;
+export function CampoDeTexto({
+	rotulo,
+	...props
+}: ComponentProps<typeof AreaDeTexto> & { id: string; rotulo: string }) {
+	const { id, valor, maxLength, ditado } = props;
 	const temTexto = Boolean(valor.trim());
 	return (
-		<>
+		<div className="flex flex-col gap-1.5">
+			<div className="flex flex-wrap items-center justify-between gap-x-4">
+				<label htmlFor={id} className="text-xl">
+					{rotulo}
+				</label>
+				{!ditado.ativo && <BotaoDeDitar ditado={ditado} temTexto={temTexto} />}
+			</div>
 			<AreaDeTexto {...props} />
 			{valor.length >= maxLength && (
 				<p className="text-aviso">
@@ -19,11 +28,7 @@ export function CampoDeTexto(props: ComponentProps<typeof AreaDeTexto>) {
 				</p>
 			)}
 			<AvisosDoDitado ditado={ditado} temTexto={temTexto} />
-			{ditado.ativo ? (
-				<PainelDoDitado ditado={ditado} />
-			) : (
-				<BotaoDeDitar ditado={ditado} temTexto={temTexto} />
-			)}
-		</>
+			{ditado.ativo && <PainelDoDitado ditado={ditado} />}
+		</div>
 	);
 }
