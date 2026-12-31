@@ -45,6 +45,8 @@ gcloud tasks queues add-iam-policy-binding meucanto-geracoes --project=caldas-pr
 
 No projeto do Neon, use uma branch só para o app publicado, sem os dados de teste, com um bucket privado chamado `fotos`. As tabelas são criadas pela publicação.
 
+Se a branch vier com as tabelas prontas, como na opção que copia só a estrutura, copie também as linhas de `drizzle.__drizzle_migrations`. Sem elas, a publicação tenta criar as tabelas de novo e para com erro.
+
 Anote o endereço do banco (com pool), o endereço do bucket e o par de chaves dele.
 
 ## 3. Segredo
