@@ -15,5 +15,9 @@ __unconfig*
 todos.json
 .env.*
 !.env.example
-.claude/settings.local.json
-.impeccable/config.local.json
+fotos-de-teste
+
+# Ferramentas usadas só neste computador
+.claude/
+.impeccable/
+.vscode/

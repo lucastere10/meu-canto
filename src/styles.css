@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Só a pasta src. Sem isso, no Docker, o Tailwind lê também o dist recém-gerado,
+   e o servidor pede um arquivo de estilos com outro nome, que não existe. */
+@import "tailwindcss" source(".");
 
 @font-face {
   font-family: "Bree Serif";
@@ -32,6 +34,7 @@
 }
 
 html {
+  scroll-behavior: smooth;
   color-scheme: dark;
   background: var(--color-garrafa);
   scrollbar-color: var(--color-feltro-claro) var(--color-garrafa);
@@ -67,7 +70,74 @@ p {
   outline-offset: 3px;
 }
 
+.tecido-correndo {
+  animation: tecido-correndo 2.4s linear infinite;
+}
+
+@keyframes tecido-correndo {
+  from {
+    transform: translateX(calc(-1 * var(--volta)));
+  }
+}
+
+/* Barra de baixo cortada em zigue-zague, como pela tesoura de picotar. */
+.picotado {
+  mask: conic-gradient(
+      from -45deg at bottom,
+      #0000,
+      #000 1deg 89deg,
+      #0000 90deg
+    )
+    50% 100% / 28px 100% repeat-x;
+  /* Sem isto, o arredondamento do Chrome deixa uma linha fina sob os dentes. */
+  clip-path: inset(0 0 1px);
+}
+
+/* Uma faixa do tecido desce pela foto e deixa a sala vestida. As duas animações
+   têm o mesmo tempo, para a foto nova surgir logo acima da faixa. */
+.vestindo {
+  animation: vestir 1100ms cubic-bezier(0.33, 0.8, 0.3, 1) both;
+}
+
+.pano-descendo {
+  animation: descer 1100ms cubic-bezier(0.33, 0.8, 0.3, 1) both;
+}
+
+@keyframes vestir {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes descer {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .vestindo {
+    animation: none;
+  }
+
+  .pano-descendo {
+    display: none;
+  }
+
+  .tecido-correndo {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
   * {
     transition-duration: 0.01ms !important;
   }

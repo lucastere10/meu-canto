@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 
 type Trama = {
 	largura: number;
@@ -93,7 +93,15 @@ const TRAMAS: Trama[] = [
 	},
 ];
 
-function Trama({ id, padrao }: { id: string; padrao: number }) {
+function Trama({
+	id,
+	padrao,
+	escala = 1,
+}: {
+	id: string;
+	padrao: number;
+	escala?: number;
+}) {
 	const trama = TRAMAS[padrao % TRAMAS.length];
 	return (
 		<defs>
@@ -102,6 +110,7 @@ function Trama({ id, padrao }: { id: string; padrao: number }) {
 				width={trama.largura}
 				height={trama.altura}
 				patternUnits="userSpaceOnUse"
+				patternTransform={escala === 1 ? undefined : `scale(${escala})`}
 			>
 				<rect width={trama.largura} height={trama.altura} fill={trama.fundo} />
 				{trama.fios}
@@ -149,6 +158,80 @@ export function Amostra({
 			<Trama id={id} padrao={padrao} />
 			<path d={CONTORNO} fill={`url(#${id})`} />
 		</svg>
+	);
+}
+
+// Pano grande, para a página pública. O tamanho e o corte vêm de quem o usa.
+export function Pano({
+	padrao,
+	escala = 2,
+}: {
+	padrao: number;
+	escala?: number;
+}) {
+	const id = useId();
+	return (
+		<svg className="block size-full" aria-hidden="true">
+			<Trama id={id} padrao={padrao} escala={escala} />
+			<rect width="100%" height="100%" fill={`url(#${id})`} />
+		</svg>
+	);
+}
+
+// Trabalho sem fim previsto: o tecido corre pela faixa até a imagem chegar.
+export function FaixaEmTrabalho({
+	padrao,
+	rotulo,
+}: {
+	padrao: number;
+	rotulo: string;
+}) {
+	const id = useId();
+	// Um número inteiro de repetições da trama, para a volta não ter emenda.
+	const volta = TRAMAS[padrao % TRAMAS.length].largura * 5;
+	return (
+		<div
+			role="progressbar"
+			aria-label={rotulo}
+			className="h-9 w-full overflow-hidden"
+		>
+			<svg
+				className="tecido-correndo block h-full"
+				style={
+					{
+						width: `calc(100% + ${volta}px)`,
+						"--volta": `${volta}px`,
+					} as CSSProperties
+				}
+				aria-hidden="true"
+			>
+				<Trama id={id} padrao={padrao} />
+				<rect width="100%" height="100%" fill={`url(#${id})`} />
+			</svg>
+		</div>
+	);
+}
+
+// O tecido se estica conforme o volume da voz.
+export function FaixaDeVoz({
+	padrao,
+	nivel,
+}: {
+	padrao: number;
+	nivel: number;
+}) {
+	const id = useId();
+	return (
+		<div className="h-9 w-full overflow-hidden bg-tinta/70" aria-hidden="true">
+			<svg
+				className="block h-full w-full transition-[clip-path] duration-100 ease-out"
+				style={{ clipPath: `inset(0 ${100 - Math.round(nivel * 100)}% 0 0)` }}
+				aria-hidden="true"
+			>
+				<Trama id={id} padrao={padrao} />
+				<rect width="100%" height="100%" fill={`url(#${id})`} />
+			</svg>
+		</div>
 	);
 }
 

@@ -11,15 +11,23 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/app/route'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as ApiTelemetriaRouteImport } from './routes/api/telemetria'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppContaRouteImport } from './routes/app/conta'
 import { Route as AppNovoRouteImport } from './routes/app/novo'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiTarefasGeracaoRouteImport } from './routes/api/tarefas/geracao'
+import { Route as AppEstilosIndexRouteImport } from './routes/app/estilos/index'
+import { Route as AppEstilosEstiloIdRouteImport } from './routes/app/estilos/$estiloId'
+import { Route as AppEstilosNovoRouteImport } from './routes/app/estilos/novo'
 import { Route as ApiFotosImagemIdVersaoRouteImport } from './routes/api/fotos/$imagemId.$versao'
 import { Route as AppAmbientesAmbienteIdIndexRouteImport } from './routes/app/ambientes/$ambienteId.index'
 import { Route as AppAmbientesAmbienteIdAjustesRouteImport } from './routes/app/ambientes/$ambienteId.ajustes'
+import { Route as AppAmbientesAmbienteIdConversaRouteImport } from './routes/app/ambientes/$ambienteId.conversa'
 import { Route as AppAmbientesAmbienteIdFotosImagemIdRouteImport } from './routes/app/ambientes/$ambienteId.fotos.$imagemId'
+import { Route as AppAmbientesAmbienteIdVersoesVersaoIdRouteImport } from './routes/app/ambientes/$ambienteId.versoes.$versaoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,9 +39,19 @@ const AppRouteRoute = AppRouteRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTelemetriaRoute = ApiTelemetriaRouteImport.update({
+  id: '/api/telemetria',
+  path: '/api/telemetria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -56,6 +74,26 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTarefasGeracaoRoute = ApiTarefasGeracaoRouteImport.update({
+  id: '/api/tarefas/geracao',
+  path: '/api/tarefas/geracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppEstilosIndexRoute = AppEstilosIndexRouteImport.update({
+  id: '/estilos/',
+  path: '/estilos/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppEstilosEstiloIdRoute = AppEstilosEstiloIdRouteImport.update({
+  id: '/estilos/$estiloId',
+  path: '/estilos/$estiloId',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppEstilosNovoRoute = AppEstilosNovoRouteImport.update({
+  id: '/estilos/novo',
+  path: '/estilos/novo',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const ApiFotosImagemIdVersaoRoute = ApiFotosImagemIdVersaoRouteImport.update({
   id: '/api/fotos/$imagemId/$versao',
   path: '/api/fotos/$imagemId/$versao',
@@ -73,98 +111,161 @@ const AppAmbientesAmbienteIdAjustesRoute =
     path: '/ambientes/$ambienteId/ajustes',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppAmbientesAmbienteIdConversaRoute =
+  AppAmbientesAmbienteIdConversaRouteImport.update({
+    id: '/ambientes/$ambienteId/conversa',
+    path: '/ambientes/$ambienteId/conversa',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppAmbientesAmbienteIdFotosImagemIdRoute =
   AppAmbientesAmbienteIdFotosImagemIdRouteImport.update({
     id: '/ambientes/$ambienteId/fotos/$imagemId',
     path: '/ambientes/$ambienteId/fotos/$imagemId',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppAmbientesAmbienteIdVersoesVersaoIdRoute =
+  AppAmbientesAmbienteIdVersoesVersaoIdRouteImport.update({
+    id: '/ambientes/$ambienteId/versoes/$versaoId',
+    path: '/ambientes/$ambienteId/versoes/$versaoId',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
   '/app/novo': typeof AppNovoRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
+  '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
+  '/app/estilos/novo': typeof AppEstilosNovoRoute
+  '/app/estilos/': typeof AppEstilosIndexRoute
   '/api/fotos/$imagemId/$versao': typeof ApiFotosImagemIdVersaoRoute
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
+  '/app/ambientes/$ambienteId/conversa': typeof AppAmbientesAmbienteIdConversaRoute
   '/app/ambientes/$ambienteId/': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
   '/app/novo': typeof AppNovoRoute
   '/app': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
+  '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
+  '/app/estilos/novo': typeof AppEstilosNovoRoute
+  '/app/estilos': typeof AppEstilosIndexRoute
   '/api/fotos/$imagemId/$versao': typeof ApiFotosImagemIdVersaoRoute
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
+  '/app/ambientes/$ambienteId/conversa': typeof AppAmbientesAmbienteIdConversaRoute
   '/app/ambientes/$ambienteId': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/api/telemetria': typeof ApiTelemetriaRoute
   '/app/conta': typeof AppContaRoute
   '/app/novo': typeof AppNovoRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
+  '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
+  '/app/estilos/novo': typeof AppEstilosNovoRoute
+  '/app/estilos/': typeof AppEstilosIndexRoute
   '/api/fotos/$imagemId/$versao': typeof ApiFotosImagemIdVersaoRoute
   '/app/ambientes/$ambienteId/ajustes': typeof AppAmbientesAmbienteIdAjustesRoute
+  '/app/ambientes/$ambienteId/conversa': typeof AppAmbientesAmbienteIdConversaRoute
   '/app/ambientes/$ambienteId/': typeof AppAmbientesAmbienteIdIndexRoute
   '/app/ambientes/$ambienteId/fotos/$imagemId': typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  '/app/ambientes/$ambienteId/versoes/$versaoId': typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/app'
+    | '/contato'
     | '/entrar'
+    | '/api/telemetria'
     | '/app/conta'
     | '/app/novo'
     | '/app/'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
+    | '/app/estilos/$estiloId'
+    | '/app/estilos/novo'
+    | '/app/estilos/'
     | '/api/fotos/$imagemId/$versao'
     | '/app/ambientes/$ambienteId/ajustes'
+    | '/app/ambientes/$ambienteId/conversa'
     | '/app/ambientes/$ambienteId/'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contato'
     | '/entrar'
+    | '/api/telemetria'
     | '/app/conta'
     | '/app/novo'
     | '/app'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
+    | '/app/estilos/$estiloId'
+    | '/app/estilos/novo'
+    | '/app/estilos'
     | '/api/fotos/$imagemId/$versao'
     | '/app/ambientes/$ambienteId/ajustes'
+    | '/app/ambientes/$ambienteId/conversa'
     | '/app/ambientes/$ambienteId'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   id:
     | '__root__'
     | '/'
     | '/app'
+    | '/contato'
     | '/entrar'
+    | '/api/telemetria'
     | '/app/conta'
     | '/app/novo'
     | '/app/'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
+    | '/app/estilos/$estiloId'
+    | '/app/estilos/novo'
+    | '/app/estilos/'
     | '/api/fotos/$imagemId/$versao'
     | '/app/ambientes/$ambienteId/ajustes'
+    | '/app/ambientes/$ambienteId/conversa'
     | '/app/ambientes/$ambienteId/'
     | '/app/ambientes/$ambienteId/fotos/$imagemId'
+    | '/app/ambientes/$ambienteId/versoes/$versaoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  ContatoRoute: typeof ContatoRoute
   EntrarRoute: typeof EntrarRoute
+  ApiTelemetriaRoute: typeof ApiTelemetriaRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiTarefasGeracaoRoute: typeof ApiTarefasGeracaoRoute
   ApiFotosImagemIdVersaoRoute: typeof ApiFotosImagemIdVersaoRoute
 }
 
@@ -184,11 +285,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entrar': {
       id: '/entrar'
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/telemetria': {
+      id: '/api/telemetria'
+      path: '/api/telemetria'
+      fullPath: '/api/telemetria'
+      preLoaderRoute: typeof ApiTelemetriaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -219,6 +334,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tarefas/geracao': {
+      id: '/api/tarefas/geracao'
+      path: '/api/tarefas/geracao'
+      fullPath: '/api/tarefas/geracao'
+      preLoaderRoute: typeof ApiTarefasGeracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/estilos/': {
+      id: '/app/estilos/'
+      path: '/estilos'
+      fullPath: '/app/estilos/'
+      preLoaderRoute: typeof AppEstilosIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/estilos/$estiloId': {
+      id: '/app/estilos/$estiloId'
+      path: '/estilos/$estiloId'
+      fullPath: '/app/estilos/$estiloId'
+      preLoaderRoute: typeof AppEstilosEstiloIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/estilos/novo': {
+      id: '/app/estilos/novo'
+      path: '/estilos/novo'
+      fullPath: '/app/estilos/novo'
+      preLoaderRoute: typeof AppEstilosNovoRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/api/fotos/$imagemId/$versao': {
       id: '/api/fotos/$imagemId/$versao'
       path: '/api/fotos/$imagemId/$versao'
@@ -240,11 +383,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAmbientesAmbienteIdAjustesRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/ambientes/$ambienteId/conversa': {
+      id: '/app/ambientes/$ambienteId/conversa'
+      path: '/ambientes/$ambienteId/conversa'
+      fullPath: '/app/ambientes/$ambienteId/conversa'
+      preLoaderRoute: typeof AppAmbientesAmbienteIdConversaRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/ambientes/$ambienteId/fotos/$imagemId': {
       id: '/app/ambientes/$ambienteId/fotos/$imagemId'
       path: '/ambientes/$ambienteId/fotos/$imagemId'
       fullPath: '/app/ambientes/$ambienteId/fotos/$imagemId'
       preLoaderRoute: typeof AppAmbientesAmbienteIdFotosImagemIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/ambientes/$ambienteId/versoes/$versaoId': {
+      id: '/app/ambientes/$ambienteId/versoes/$versaoId'
+      path: '/ambientes/$ambienteId/versoes/$versaoId'
+      fullPath: '/app/ambientes/$ambienteId/versoes/$versaoId'
+      preLoaderRoute: typeof AppAmbientesAmbienteIdVersoesVersaoIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -254,19 +411,30 @@ interface AppRouteRouteChildren {
   AppContaRoute: typeof AppContaRoute
   AppNovoRoute: typeof AppNovoRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppEstilosEstiloIdRoute: typeof AppEstilosEstiloIdRoute
+  AppEstilosNovoRoute: typeof AppEstilosNovoRoute
+  AppEstilosIndexRoute: typeof AppEstilosIndexRoute
   AppAmbientesAmbienteIdAjustesRoute: typeof AppAmbientesAmbienteIdAjustesRoute
+  AppAmbientesAmbienteIdConversaRoute: typeof AppAmbientesAmbienteIdConversaRoute
   AppAmbientesAmbienteIdIndexRoute: typeof AppAmbientesAmbienteIdIndexRoute
   AppAmbientesAmbienteIdFotosImagemIdRoute: typeof AppAmbientesAmbienteIdFotosImagemIdRoute
+  AppAmbientesAmbienteIdVersoesVersaoIdRoute: typeof AppAmbientesAmbienteIdVersoesVersaoIdRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppContaRoute: AppContaRoute,
   AppNovoRoute: AppNovoRoute,
   AppIndexRoute: AppIndexRoute,
+  AppEstilosEstiloIdRoute: AppEstilosEstiloIdRoute,
+  AppEstilosNovoRoute: AppEstilosNovoRoute,
+  AppEstilosIndexRoute: AppEstilosIndexRoute,
   AppAmbientesAmbienteIdAjustesRoute: AppAmbientesAmbienteIdAjustesRoute,
+  AppAmbientesAmbienteIdConversaRoute: AppAmbientesAmbienteIdConversaRoute,
   AppAmbientesAmbienteIdIndexRoute: AppAmbientesAmbienteIdIndexRoute,
   AppAmbientesAmbienteIdFotosImagemIdRoute:
     AppAmbientesAmbienteIdFotosImagemIdRoute,
+  AppAmbientesAmbienteIdVersoesVersaoIdRoute:
+    AppAmbientesAmbienteIdVersoesVersaoIdRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
@@ -276,8 +444,11 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  ContatoRoute: ContatoRoute,
   EntrarRoute: EntrarRoute,
+  ApiTelemetriaRoute: ApiTelemetriaRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiTarefasGeracaoRoute: ApiTarefasGeracaoRoute,
   ApiFotosImagemIdVersaoRoute: ApiFotosImagemIdVersaoRoute,
 }
 export const routeTree = rootRouteImport
@@ -285,10 +456,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

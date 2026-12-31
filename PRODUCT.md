@@ -35,7 +35,8 @@ As ideias ficam guardadas no cômodo a que pertencem, junto da foto que as origi
 
 - Entrada com e-mail e código de 6 dígitos.
 - Ambientes: criar, renomear e excluir. Fotos: tirar, escolher, ver e excluir.
-- Em fases seguintes: geração de imagens, ajustes, antes e depois, favoritos, conversa e estilos salvos.
+- Imagens a partir de um pedido escrito ou falado, ajustes, antes e depois, favoritas, conversa e estilos prontos e salvos.
+- Página pública para quem chega pelo portfólio do criador, com contato por e-mail.
 - Vocabulário: "ambiente", "foto". Evitar termos de IA na interface.
 - Interface em português do Brasil.
 
@@ -46,7 +47,7 @@ As ideias ficam guardadas no cômodo a que pertencem, junto da foto que as origi
 
 ## Evidence on Hand
 
-Ainda não há fotos reais, depoimentos ou imagens geradas. Qualquer foto de exemplo precisa ser identificada como tal.
+Sala fictícia em `public/exemplo`, criada pela OpenAI e mudada pelo próprio app nos quatro estilos prontos, e telas reais do app com ela. Não há depoimentos. Toda foto de exemplo precisa ser identificada como tal, e fotos da casa não aparecem em público.
 
 ## Product Principles
 

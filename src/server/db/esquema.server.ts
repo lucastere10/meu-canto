@@ -1,8 +1,11 @@
 import {
+	type AnyPgColumn,
 	boolean,
 	index,
 	integer,
+	jsonb,
 	pgTable,
+	primaryKey,
 	smallint,
 	text,
 	timestamp,
@@ -119,7 +122,113 @@ export const imagens = pgTable(
 		altura: integer("altura").notNull(),
 		// Vazio até o servidor confirmar que o arquivo chegou ao bucket.
 		enviadaEm: timestamp("enviada_em", { withTimezone: true }),
+		// Vazio nas fotos tiradas pela pessoa; preenchido nas versões criadas pela IA.
+		geracaoId: uuid("geracao_id").references((): AnyPgColumn => geracoes.id, {
+			onDelete: "cascade",
+		}),
+		favorita: boolean("favorita").notNull().default(false),
 		criadoEm: criadoEm(),
 	},
-	(tabela) => [index("imagens_ambiente_id_idx").on(tabela.ambienteId)],
+	(tabela) => [
+		index("imagens_ambiente_id_idx").on(tabela.ambienteId),
+		index("imagens_geracao_id_idx").on(tabela.geracaoId),
+	],
+);
+
+export const geracoes = pgTable(
+	"geracoes",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		// A foto original do cômodo, mesmo quando o pedido ajusta uma versão.
+		fotoId: uuid("foto_id")
+			.notNull()
+			.references(() => imagens.id, { onDelete: "cascade" }),
+		// A imagem que o pedido quer mudar: a original ou uma versão.
+		baseId: uuid("base_id").references(() => imagens.id, {
+			onDelete: "set null",
+		}),
+		pedido: text("pedido").notNull(),
+		// O que as telas mostram quando o pedido junta várias ideias da conversa.
+		resumo: text("resumo"),
+		status: text("status", {
+			enum: ["pendente", "gerando", "pronta", "erro"],
+		})
+			.notNull()
+			.default("pendente"),
+		erro: text("erro", {
+			enum: ["recusado", "indisponivel", "demorou", "falhou"],
+		}),
+		opcoes: smallint("opcoes").notNull(),
+		// Cópia do estilo usado, para o pedido não mudar se ele for editado.
+		estilo: jsonb("estilo").$type<{ nome: string; descricao: string }>(),
+		// Mês em que as imagens foram descontadas do limite, como "2026-12".
+		mes: text("mes").notNull(),
+		custoMicrodolares: integer("custo_microdolares"),
+		criadoEm: criadoEm(),
+		// Muda a cada troca de status; é por aqui que se percebe um pedido parado.
+		atualizadoEm: atualizadoEm(),
+	},
+	(tabela) => [index("geracoes_foto_id_idx").on(tabela.fotoId)],
+);
+
+// Fica separado das gerações para que excluir uma foto não devolva o limite.
+export const consumoMensal = pgTable(
+	"consumo_mensal",
+	{
+		usuarioId: text("usuario_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		mes: text("mes").notNull(),
+		imagens: integer("imagens").notNull().default(0),
+		mensagens: integer("mensagens").notNull().default(0),
+		ditados: integer("ditados").notNull().default(0),
+	},
+	(tabela) => [primaryKey({ columns: [tabela.usuarioId, tabela.mes] })],
+);
+
+// Cada linha é uma pergunta com a sua resposta.
+export const mensagens = pgTable(
+	"mensagens",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		ambienteId: uuid("ambiente_id")
+			.notNull()
+			.references(() => ambientes.id, { onDelete: "cascade" }),
+		// A foto que a IA estava vendo.
+		fotoId: uuid("foto_id").references(() => imagens.id, {
+			onDelete: "set null",
+		}),
+		pergunta: text("pergunta").notNull(),
+		resposta: text("resposta"),
+		ideias: jsonb("ideias")
+			.$type<{ titulo: string; pedido: string }[]>()
+			.notNull()
+			.default([]),
+		status: text("status", { enum: ["pendente", "pronta", "erro"] })
+			.notNull()
+			.default("pendente"),
+		erro: text("erro", {
+			enum: ["recusado", "indisponivel", "demorou", "falhou"],
+		}),
+		mes: text("mes").notNull(),
+		custoMicrodolares: integer("custo_microdolares"),
+		criadoEm: criadoEm(),
+		atualizadoEm: atualizadoEm(),
+	},
+	(tabela) => [index("mensagens_ambiente_id_idx").on(tabela.ambienteId)],
+);
+
+export const estilos = pgTable(
+	"estilos",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		usuarioId: text("usuario_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		nome: text("nome").notNull(),
+		descricao: text("descricao").notNull(),
+		criadoEm: criadoEm(),
+		atualizadoEm: atualizadoEm(),
+	},
+	(tabela) => [index("estilos_usuario_id_idx").on(tabela.usuarioId)],
 );

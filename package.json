@@ -5,17 +5,19 @@
 	"scripts": {
 		"dev": "bun --bun vite dev --port 3000",
 		"dev:rede": "bun --bun vite dev --port 3000 --host",
+		"dev:https": "HTTPS_LOCAL=1 bun --bun vite dev --port 3000 --host",
 		"build": "bun --bun vite build",
+		"producao": "bun run build && bun scripts/compactar.ts && bun servidor.ts",
 		"test": "bun test",
 		"tipos": "tsc --noEmit",
 		"check": "biome check",
 		"check:corrigir": "biome check --write",
 		"db:gerar": "drizzle-kit generate",
 		"db:migrar": "drizzle-kit migrate",
-		"fotos:conferir": "bun scripts/conferir-fotos.ts"
+		"fotos:conferir": "bun scripts/conferir-fotos.ts",
+		"imagens:comparar": "bun scripts/comparar-modelos.ts"
 	},
 	"dependencies": {
-		"@tailwindcss/vite": "^4.1.18",
 		"@tanstack/react-query": "5.109.0",
 		"@tanstack/react-router": "1.172.1",
 		"@tanstack/react-router-ssr-query": "1.167.4",
@@ -27,18 +29,20 @@
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"resend": "^6.51.2",
-		"tailwindcss": "^4.1.18",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.5",
 		"@electric-sql/pglite": "^0.6.4",
+		"@tailwindcss/vite": "^4.1.18",
 		"@types/bun": "^1.5.0",
 		"@types/node": "^22.10.2",
 		"@types/react": "^19.2.0",
 		"@types/react-dom": "^19.2.0",
+		"@vitejs/plugin-basic-ssl": "^2.3.0",
 		"@vitejs/plugin-react": "^6.0.1",
 		"drizzle-kit": "^0.31.11",
+		"tailwindcss": "^4.1.18",
 		"typescript": "^6.0.2",
 		"vite": "^8.0.0"
 	}

@@ -12,6 +12,16 @@ colors:
   tinta: "#1c2f2a"
   aviso: "#ffc9bb"
 typography:
+  display:
+    fontFamily: "Bree Serif, Georgia, serif"
+    fontSize: "clamp(2.5rem, 4.3vw, 4.25rem)"
+    fontWeight: 400
+    lineHeight: 1.1
+  section:
+    fontFamily: "Bree Serif, Georgia, serif"
+    fontSize: "2.75rem"
+    fontWeight: 400
+    lineHeight: 1.1
   headline:
     fontFamily: "Bree Serif, Georgia, serif"
     fontSize: "2.125rem"
@@ -99,6 +109,8 @@ Verdes de feltro, texto claro e uma única cor de ação.
 **Display Font:** Bree Serif. **Body Font:** Cabin. As duas ficam em `public/fontes`.
 
 ### Hierarchy
+- **Display** (400, de 2.5rem a 4.25rem, 1.1): só na página pública, na abertura e na história do projeto.
+- **Section** (400, 2.75rem, 1.1): títulos de seção da página pública no computador; no celular, valem 2.125rem.
 - **Headline** (400, 2.125rem, 1.1): título da tela.
 - **Title** (400, 1.625rem, 1.1): nome do ambiente nos cartões.
 - **Body** (400, 1.125rem, 1.5): textos. Perguntas e instruções usam 1.25rem.
@@ -114,7 +126,7 @@ Sem sombras. A profundidade vem dos três tons de verde.
 
 ## Shapes
 
-Cantos de 6px em tudo. A borda em zigue-zague é exclusiva das amostras de tecido.
+Cantos de 6px em tudo. A borda em zigue-zague é exclusiva dos tecidos e das telas recortadas da página pública.
 
 ## Components
 
@@ -128,7 +140,25 @@ Fundo claro, texto escuro, rótulo sempre visível acima e erro logo abaixo, em 
 Foto na proporção 19:10, amostra de 70px, nome e contagem. O cartão inteiro é o link.
 
 ### Amostra e faixa de envio
-Seis tecidos que diferem na trama, e não só na cor. Durante o envio, o tecido do ambiente se desenrola na faixa de 36px abaixo da foto.
+Seis tecidos que diferem na trama, e não só na cor. Durante o envio, o tecido do ambiente se desenrola na faixa de 36px abaixo da foto. Enquanto a imagem é criada, sem fim previsto, o tecido corre pela faixa.
+
+### Antes e depois
+Uma foto por vez. No canto de baixo, um botão de 56px em Linha, com duas setas em arco, alterna entre "Ver antes" e "Ver depois". No canto de cima, a etiqueta diz qual das duas está à mostra.
+
+### Conversa
+A pergunta fica à direita, em Linha com texto em Tinta. A resposta é texto corrido, sem balão. As ideias são cartões de marcar, com título e pedido; o marcado fica em Linha com texto em Tinta. Abaixo do conjunto, um só botão secundário, "Ver como fica". O único botão em mostarda é "Falar" com o campo vazio e "Enviar" com ele escrito.
+
+### Ditado
+O texto cresce no próprio campo enquanto a pessoa fala, e o campo só aceita digitação depois. Um painel em Feltro toma o lugar do botão de falar. A faixa de 36px mostra o tecido do ambiente, que se estica com o volume da voz e corre enquanto a fala vira texto. Durante o ditado, "Terminei" é a única ação em mostarda.
+
+### Opções
+Botões de 48px em Feltro para sugestões e estilos. O escolhido fica em Linha com texto em Tinta, e a descrição do estilo aparece abaixo.
+
+### Pedido
+Cartão em Feltro com o texto do pedido, o andamento ou o erro e a imagem na largura toda. O coração marca a favorita.
+
+### Página pública
+A sala de exemplo ocupa a primeira tela, com quatro panos pendurados. O escolhido fica mais comprido, com a etiqueta em Linha. Ao trocar, uma faixa do pano desce pela foto e deixa a sala vestida; com movimento reduzido, a foto só troca. O mesmo pano acompanha a página até o contato. As telas do app aparecem recortadas em zigue-zague, como amostras. Toda foto que não é real leva a etiqueta "Sala de exemplo".
 
 ## Do's and Don'ts
 

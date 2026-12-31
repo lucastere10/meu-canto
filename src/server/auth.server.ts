@@ -6,6 +6,7 @@ import { obterBanco } from "./db/conexao.server";
 import * as esquema from "./db/esquema.server";
 import { enviarCodigo } from "./email.server";
 import { obterEnv } from "./env.server";
+import { anotar, mascararEmail, registrar } from "./registro.server";
 
 const ROTA_ENVIAR_CODIGO = "/email-otp/send-verification-otp";
 const ROTA_ENTRAR = "/sign-in/email-otp";
@@ -31,6 +32,13 @@ export function criarAuth(opcoes: Opcoes) {
 		baseURL: opcoes.url,
 		secret: opcoes.segredo,
 		telemetry: { enabled: false },
+		logger: {
+			log: (nivel, mensagem, ...resto) => {
+				const erro = resto.find((item) => item instanceof Error);
+				if (nivel === "error") registrar.erro(`login: ${mensagem}`, {}, erro);
+				else registrar.aviso(`login: ${mensagem}`, {}, erro);
+			},
+		},
 		database: drizzleAdapter(opcoes.banco, {
 			provider: "pg",
 			schema: esquema,
@@ -56,6 +64,10 @@ export function criarAuth(opcoes: Opcoes) {
 				if (ctx.path === ROTA_ENVIAR_CODIGO) {
 					// Responde como se tivesse enviado, para não revelar quem tem acesso.
 					if (!podeEntrar(ctx.body?.email) || ctx.body?.type !== "sign-in") {
+						registrar.aviso("login.sem_acesso", {
+							email: mascararEmail(ctx.body?.email),
+							motivo: "fora de EMAILS_AUTORIZADOS",
+						});
 						return ctx.json({ success: true });
 					}
 				}
@@ -113,14 +125,32 @@ export async function lerUsuario(
 	auth: Auth,
 	emailsAutorizados: ReadonlySet<string>,
 	cabecalhos: Headers,
+	repassarCookies: (cookies: string[]) => void,
 ) {
-	const sessao = await auth.api.getSession({ headers: cabecalhos });
+	const { response: sessao, headers } = await auth.api.getSession({
+		headers: cabecalhos,
+		returnHeaders: true,
+	});
+	// A biblioteca renova o cache e a validade da sessão por cookies. Fora das
+	// rotas dela, quem chama precisa entregá-los ao navegador.
+	const renovados = headers.getSetCookie();
+	if (renovados.length > 0) repassarCookies(renovados);
+
 	if (!sessao || !emailsAutorizados.has(sessao.user.email.toLowerCase())) {
 		return null;
 	}
 	return { id: sessao.user.id, email: sessao.user.email };
 }
 
-export function lerUsuarioDaSessao(cabecalhos: Headers) {
-	return lerUsuario(obterAuth(), obterEnv().EMAILS_AUTORIZADOS, cabecalhos);
+// A resposta de erro traz um código que explica a recusa, como INVALID_OTP.
+export async function atenderAuth(request: Request) {
+	const resposta = await obterAuth().handler(request);
+	if (resposta.status >= 400) {
+		const corpo = await resposta
+			.clone()
+			.json()
+			.catch(() => null);
+		anotar({ motivo: corpo?.code });
+	}
+	return resposta;
 }

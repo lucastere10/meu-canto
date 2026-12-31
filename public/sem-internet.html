@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#24463f" />
+		<title>Sem internet | Meu Canto</title>
+		<style>
+			@font-face {
+				font-family: "Bree Serif";
+				src: url("/fontes/bree-serif-400-latin.woff2") format("woff2");
+			}
+			@font-face {
+				font-family: "Cabin";
+				font-weight: 400 700;
+				src: url("/fontes/cabin-latin.woff2") format("woff2");
+			}
+			body {
+				box-sizing: border-box;
+				max-width: 36rem;
+				min-height: 100dvh;
+				margin: 0 auto;
+				padding: 2.5rem 1rem;
+				background: #24463f;
+				color: #f4f6ee;
+				font: 1.25rem / 1.5 "Cabin", system-ui, sans-serif;
+			}
+			html {
+				background: #24463f;
+			}
+			h1 {
+				margin: 0 0 1rem;
+				font: 400 2.125rem / 1.1 "Bree Serif", Georgia, serif;
+			}
+			button {
+				min-height: 3.75rem;
+				margin-top: 0.5rem;
+				padding: 0 1.5rem;
+				border: 0;
+				border-radius: 6px;
+				background: #e9b13b;
+				color: #1c2f2a;
+				font: 700 1.25rem "Cabin", system-ui, sans-serif;
+			}
+			button:focus-visible {
+				outline: 3px solid #f4f6ee;
+				outline-offset: 3px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Sem internet</h1>
+		<p>
+			Suas fotos e versões continuam guardadas. Quando a internet voltar, elas
+			aparecem de novo.
+		</p>
+		<button type="button" onclick="location.reload()">Tentar de novo</button>
+	</body>
+</html>

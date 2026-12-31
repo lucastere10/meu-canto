@@ -1,0 +1,154 @@
+# Publica o Meu Canto no Cloud Run a cada envio para uma branch release/x.y.z.
+# O que precisa existir antes está em docs/publicacao.md.
+
+substitutions:
+  # Infra
+  _DEPLOY_REGION: us-central1
+  _AR_REPO: meucanto-images
+  _SERVICE_NAME: meucanto-web
+  _RUNTIME_SA: meucanto-sa
+  _FILA: meucanto-geracoes
+  _SEGREDO: meucanto-env
+  _LABEL_APP: meucanto
+  _LABEL_ENV: production
+  _LABEL_OWNER: lucas
+
+  # Aplicação
+  _EMAIL_REMETENTE: Meu Canto <noreply@caldasdev.com.br>
+  _ENDERECO_DO_PORTFOLIO: https://portfolio.caldasdev.com.br
+  _AWS_REGION: us-east-2
+  _BUCKET_FOTOS: fotos
+  _MODELO_DE_IMAGEM: gpt-image-2.6-flare
+  _QUALIDADE_DE_IMAGEM: medium
+  _MODELO_DE_TEXTO: gpt-6.1-terra
+  _OPCOES_POR_PEDIDO: "1"
+  _LIMITE_MENSAL_DE_IMAGENS: "300"
+  _LIMITE_MENSAL_DE_MENSAGENS: "500"
+  _LIMITE_MENSAL_DE_DITADOS: "500"
+
+  # Preenchidas no gatilho, para não aparecerem no GitHub.
+  _APP_URL: ""
+  _EMAILS_AUTORIZADOS: ""
+  _EMAIL_DE_CONTATO: ""
+  _AWS_ENDPOINT_URL_S3: ""
+  _AWS_ACCESS_KEY_ID: ""
+
+steps:
+  - id: Conferir
+    name: oven/bun:1.4.5
+    entrypoint: bash
+    env:
+      - APP_URL=${_APP_URL}
+      - EMAILS_AUTORIZADOS=${_EMAILS_AUTORIZADOS}
+      - EMAIL_DE_CONTATO=${_EMAIL_DE_CONTATO}
+      - AWS_ENDPOINT_URL_S3=${_AWS_ENDPOINT_URL_S3}
+      - AWS_ACCESS_KEY_ID=${_AWS_ACCESS_KEY_ID}
+    args:
+      - -ceu
+      - |
+        for nome in APP_URL EMAILS_AUTORIZADOS EMAIL_DE_CONTATO AWS_ENDPOINT_URL_S3 AWS_ACCESS_KEY_ID; do
+          if [ -z "$${!nome}" ]; then
+            echo "Falta preencher _$$nome no gatilho."
+            exit 1
+          fi
+        done
+        # Os testes usam os próprios valores, e não os da publicação.
+        unset APP_URL EMAILS_AUTORIZADOS EMAIL_DE_CONTATO AWS_ENDPOINT_URL_S3 AWS_ACCESS_KEY_ID
+        bun install --frozen-lockfile
+        bun run check
+        bun run tipos
+        bun run test
+
+  - id: Build
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    env:
+      - IMAGEM=${_DEPLOY_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}
+      - BRANCH=${BRANCH_NAME}
+    args:
+      - -ceu
+      - |
+        versao="$${BRANCH#release/}"
+        docker build -t "$$IMAGEM:${COMMIT_SHA}" -t "$$IMAGEM:$$versao" -t "$$IMAGEM:latest" .
+        docker push --all-tags "$$IMAGEM"
+
+  - id: Migrar
+    name: oven/bun:1.4.5
+    entrypoint: bash
+    secretEnv: [SEGREDO]
+    args:
+      - -ceu
+      - |
+        umask 077
+        printf '%s' "$$SEGREDO" > /tmp/meucanto.env
+        bun --env-file=/tmp/meucanto.env run db:migrar
+
+  - id: Deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE_NAME}
+      - --image=${_DEPLOY_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${COMMIT_SHA}
+      - --region=${_DEPLOY_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
+      - --port=8080
+      - --memory=512Mi
+      - --cpu=1
+      - --timeout=300
+      - --min-instances=0
+      # Os limites de login e de contato ficam na memória de uma instância.
+      - --max-instances=1
+      - --cpu-boost
+      - --concurrency=80
+      - --execution-environment=gen2
+      # Sem --revision-suffix: publicar o mesmo commit de novo, para trocar o
+      # domínio, por exemplo, repetiria o nome da revisão e falharia.
+      - --labels=app=${_LABEL_APP},env=${_LABEL_ENV},owner=${_LABEL_OWNER},commit=${SHORT_SHA}
+      - --set-secrets=/secrets/meucanto.env=${_SEGREDO}:latest
+      # O ^|^ troca o separador, porque a lista de e-mails usa vírgulas.
+      - "--set-env-vars=^|^\
+        PROJETO_GCP=${PROJECT_ID}|\
+        FILA_DE_GERACOES=projects/${PROJECT_ID}/locations/${_DEPLOY_REGION}/queues/${_FILA}|\
+        BETTER_AUTH_URL=${_APP_URL}|\
+        EMAILS_AUTORIZADOS=${_EMAILS_AUTORIZADOS}|\
+        EMAIL_DE_CONTATO=${_EMAIL_DE_CONTATO}|\
+        EMAIL_REMETENTE=${_EMAIL_REMETENTE}|\
+        ENDERECO_DO_PORTFOLIO=${_ENDERECO_DO_PORTFOLIO}|\
+        AWS_ENDPOINT_URL_S3=${_AWS_ENDPOINT_URL_S3}|\
+        AWS_ACCESS_KEY_ID=${_AWS_ACCESS_KEY_ID}|\
+        AWS_REGION=${_AWS_REGION}|\
+        BUCKET_FOTOS=${_BUCKET_FOTOS}|\
+        MODELO_DE_IMAGEM=${_MODELO_DE_IMAGEM}|\
+        QUALIDADE_DE_IMAGEM=${_QUALIDADE_DE_IMAGEM}|\
+        MODELO_DE_TEXTO=${_MODELO_DE_TEXTO}|\
+        OPCOES_POR_PEDIDO=${_OPCOES_POR_PEDIDO}|\
+        LIMITE_MENSAL_DE_IMAGENS=${_LIMITE_MENSAL_DE_IMAGENS}|\
+        LIMITE_MENSAL_DE_MENSAGENS=${_LIMITE_MENSAL_DE_MENSAGENS}|\
+        LIMITE_MENSAL_DE_DITADOS=${_LIMITE_MENSAL_DE_DITADOS}"
+
+  - id: Verificar
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        url="$(gcloud run services describe ${_SERVICE_NAME} --region=${_DEPLOY_REGION} --format='value(status.url)')"
+        curl --fail --silent --show-error --retry 3 --max-time 60 -o /dev/null "$$url/"
+        echo "No ar em $$url"
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/${PROJECT_ID}/secrets/meucanto-env/versions/latest
+      env: SEGREDO
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  defaultLogsBucketBehavior: REGIONAL_USER_OWNED_BUCKET
+
+timeout: 1200s
+
+serviceAccount: projects/${PROJECT_ID}/serviceAccounts/cloud-build-sa@${PROJECT_ID}.iam.gserviceaccount.com

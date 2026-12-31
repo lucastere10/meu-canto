@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { estiloLink, estilos } from "../../components/botao";
+import { IconeEstilo } from "../../components/icones";
 import { Amostra, FaixaDeEnvio } from "../../components/tecido";
 import { Tela } from "../../components/tela";
 import { consultaAmbientes } from "../../lib/ambientes";
@@ -32,12 +33,20 @@ function SeusAmbientes() {
 				</header>
 			}
 			acoes={
-				<Link
-					to="/app/novo"
-					className={`${estilos.principal} w-full sm:w-auto`}
-				>
-					{ambientes.length === 0 ? "Criar o primeiro" : "Novo ambiente"}
-				</Link>
+				<div className="flex w-full gap-3">
+					<Link
+						to="/app/novo"
+						className={`${estilos.principal} flex-1 sm:flex-none`}
+					>
+						{ambientes.length === 0 ? "Criar o primeiro" : "Novo ambiente"}
+					</Link>
+					{ambientes.length > 0 && (
+						<Link to="/app/estilos" className={estilos.secundario}>
+							<IconeEstilo />
+							Estilos
+						</Link>
+					)}
+				</div>
 			}
 		>
 			{ambientes.length === 0 ? (

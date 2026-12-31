@@ -17,13 +17,13 @@ export function Tela({
 }) {
 	const largura = estreita ? "max-w-xl" : "max-w-5xl";
 	return (
-		<div className="flex min-h-dvh flex-col">
-			<main
+		<main className="flex min-h-dvh flex-col">
+			<div
 				className={`mx-auto flex w-full flex-1 flex-col px-4 pt-3 pb-8 ${largura}`}
 			>
 				{topo}
 				{children}
-			</main>
+			</div>
 			{acoes && (
 				<div className="sticky bottom-0 bg-garrafa pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 					<div
@@ -33,7 +33,7 @@ export function Tela({
 					</div>
 				</div>
 			)}
-		</div>
+		</main>
 	);
 }
 

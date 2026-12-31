@@ -27,10 +27,13 @@ describe("configuração", () => {
 		);
 	});
 
-	test("exige o Resend em produção", () => {
-		expect(() => lerEnv({ ...valido, NODE_ENV: "production" })).toThrow(
-			"RESEND_API_KEY",
-		);
+	test("exige o Resend e a fila em produção", () => {
+		const producao = { ...valido, NODE_ENV: "production" };
+		expect(() => lerEnv(producao)).toThrow("RESEND_API_KEY");
+		expect(() => lerEnv(producao)).toThrow("FILA_DE_GERACOES");
+		expect(() =>
+			lerEnv({ ...valido, FILA_DE_GERACOES: "meucanto-geracoes" }),
+		).toThrow("FILA_DE_GERACOES");
 	});
 
 	test("exige remetente quando há chave do Resend", () => {

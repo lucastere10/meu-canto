@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { medir } from "./registro.server";
 
 export const VERSOES = ["original", "miniatura"] as const;
 export type Versao = (typeof VERSOES)[number];
@@ -52,24 +53,52 @@ export function criarArmazenamento(config: ConfigArmazenamento) {
 		},
 
 		async ehJpegValido(usuarioId: string, imagemId: string, versao: Versao) {
-			const arquivo = s3.file(chave(usuarioId, imagemId, versao));
-			if (!(await arquivo.exists())) return false;
-			const { size } = await arquivo.stat();
-			if (size === 0 || size > TAMANHO_MAXIMO) return false;
-			const inicio = new Uint8Array(await arquivo.slice(0, 3).arrayBuffer());
-			return inicio[0] === 0xff && inicio[1] === 0xd8 && inicio[2] === 0xff;
+			return medir("bucket", "conferir", async () => {
+				const arquivo = s3.file(chave(usuarioId, imagemId, versao));
+				if (!(await arquivo.exists())) return false;
+				const { size } = await arquivo.stat();
+				if (size === 0 || size > TAMANHO_MAXIMO) return false;
+				const inicio = new Uint8Array(await arquivo.slice(0, 3).arrayBuffer());
+				return inicio[0] === 0xff && inicio[1] === 0xd8 && inicio[2] === 0xff;
+			});
 		},
 
 		async abrir(usuarioId: string, imagemId: string, versao: Versao) {
-			const arquivo = s3.file(chave(usuarioId, imagemId, versao));
-			return (await arquivo.exists()) ? arquivo.stream() : null;
+			return medir("bucket", "abrir", async () => {
+				const arquivo = s3.file(chave(usuarioId, imagemId, versao));
+				return (await arquivo.exists()) ? arquivo.stream() : null;
+			});
+		},
+
+		ler(usuarioId: string, imagemId: string, versao: Versao) {
+			return medir("bucket", "ler", () =>
+				s3.file(chave(usuarioId, imagemId, versao)).bytes(),
+			);
+		},
+
+		async salvar(
+			usuarioId: string,
+			imagemId: string,
+			arquivos: Record<Versao, Uint8Array>,
+		) {
+			await medir("bucket", "salvar", () =>
+				Promise.all(
+					VERSOES.map((versao) =>
+						s3.write(chave(usuarioId, imagemId, versao), arquivos[versao], {
+							type: "image/jpeg",
+						}),
+					),
+				),
+			);
 		},
 
 		async apagar(usuarioId: string, imagemIds: string[]) {
-			await Promise.all(
-				imagemIds.flatMap((imagemId) =>
-					VERSOES.map((versao) =>
-						s3.delete(chave(usuarioId, imagemId, versao)),
+			await medir("bucket", "apagar", () =>
+				Promise.all(
+					imagemIds.flatMap((imagemId) =>
+						VERSOES.map((versao) =>
+							s3.delete(chave(usuarioId, imagemId, versao)),
+						),
 					),
 				),
 			);

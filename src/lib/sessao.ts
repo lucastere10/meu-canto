@@ -1,7 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { lerUsuarioDaSessao } from "../server/auth.server";
+import { lerUsuarioDaSessao } from "../server/sessao.server";
 
 export const buscarUsuario = createServerFn({ method: "GET" }).handler(() =>
 	lerUsuarioDaSessao(new Headers(getRequestHeaders())),

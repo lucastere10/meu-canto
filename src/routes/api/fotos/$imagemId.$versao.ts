@@ -4,7 +4,7 @@ import {
 	obterArmazenamento,
 	VERSOES,
 } from "../../../server/armazenamento.server";
-import { lerUsuarioDaSessao } from "../../../server/auth.server";
+import { lerUsuarioDaSessao } from "../../../server/sessao.server";
 
 const parametros = z.object({ imagemId: z.uuid(), versao: z.enum(VERSOES) });
 

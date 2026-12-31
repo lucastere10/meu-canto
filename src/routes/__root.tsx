@@ -21,7 +21,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 						"Fotografe um cômodo, conte o que imagina e veja como ele pode ficar.",
 				},
 			],
-			links: [{ rel: "stylesheet", href: appCss }],
+			links: [
+				{ rel: "stylesheet", href: appCss },
+				{ rel: "icon", type: "image/svg+xml", href: "/icone.svg" },
+				{ rel: "apple-touch-icon", href: "/icones/icone-apple.png" },
+				{ rel: "manifest", href: "/manifest.webmanifest" },
+			],
 		}),
 		shellComponent: Documento,
 	},

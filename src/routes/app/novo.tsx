@@ -1,6 +1,7 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { estiloOpcao } from "../../components/botao";
 import { FormularioDeNome } from "../../components/formulario-de-nome";
 import { Tela, Voltar } from "../../components/tela";
 import { consultaAmbientes, criarAmbienteFn } from "../../lib/ambientes";
@@ -55,7 +56,7 @@ function NovoAmbiente() {
 								type="button"
 								aria-pressed={atual === nome}
 								onClick={() => escolher(nome)}
-								className="min-h-12 rounded-canto bg-feltro px-4 font-semibold transition-colors duration-150 hover:bg-feltro-claro aria-pressed:bg-linha aria-pressed:text-tinta"
+								className={estiloOpcao}
 							>
 								{nome}
 							</button>

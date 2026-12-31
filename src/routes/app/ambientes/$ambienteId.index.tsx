@@ -1,8 +1,9 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Botao, estiloLink } from "../../../components/botao";
+import { Botao, estiloLink, estilos } from "../../../components/botao";
 import { EscolherFoto } from "../../../components/escolher-foto";
+import { IconeConversa } from "../../../components/icones";
 import { Amostra, FaixaDeEnvio } from "../../../components/tecido";
 import { Tela, Voltar } from "../../../components/tela";
 import { consultaAmbiente } from "../../../lib/ambientes";
@@ -13,7 +14,11 @@ import {
 	tentarDeNovo,
 	useEnvios,
 } from "../../../lib/envios";
-import { enderecoDaFoto, escreverData } from "../../../lib/texto";
+import {
+	contarVersoes,
+	enderecoDaFoto,
+	escreverData,
+} from "../../../lib/texto";
 
 export const Route = createFileRoute("/app/ambientes/$ambienteId/")({
 	loader: ({ context, params }) =>
@@ -58,6 +63,16 @@ function PaginaDoAmbiente() {
 							{ambiente.nome}
 						</h1>
 					</div>
+					{ambiente.fotos.length > 0 && (
+						<Link
+							to="/app/ambientes/$ambienteId/conversa"
+							params={{ ambienteId }}
+							className={`${estilos.secundario} mb-6 w-full sm:w-auto`}
+						>
+							<IconeConversa />
+							Pedir ideias
+						</Link>
+					)}
 				</header>
 			}
 			acoes={<EscolherFoto ambienteId={ambienteId} />}
@@ -82,6 +97,32 @@ function PaginaDoAmbiente() {
 				</ul>
 			)}
 
+			{ambiente.favoritas.length > 0 && (
+				<>
+					<h2 className="mb-3 text-[1.625rem]">Favoritas</h2>
+					<ul className="mb-8 grid grid-cols-2 gap-3.5 lg:grid-cols-3">
+						{ambiente.favoritas.map((versao, posicao) => (
+							<li key={versao.id}>
+								<Link
+									to="/app/ambientes/$ambienteId/versoes/$versaoId"
+									params={{ ambienteId, versaoId: versao.id }}
+									className="block overflow-hidden rounded-canto transition-opacity duration-150 hover:opacity-90"
+								>
+									<img
+										src={enderecoDaFoto(versao.id, "miniatura")}
+										alt={`Versão favorita ${posicao + 1} de ${ambiente.nome}`}
+										width={versao.largura}
+										height={versao.altura}
+										className="aspect-[4/3] w-full bg-tinta/40 object-cover"
+									/>
+								</Link>
+							</li>
+						))}
+					</ul>
+					<h2 className="mb-3 text-[1.625rem]">Fotos</h2>
+				</>
+			)}
+
 			{ambiente.fotos.length > 0 ? (
 				<ul className="grid grid-cols-2 gap-3.5 lg:grid-cols-3">
 					{ambiente.fotos.map((foto, posicao) => (
@@ -101,6 +142,13 @@ function PaginaDoAmbiente() {
 								/>
 								<span className="block px-3 py-2 text-[1.0625rem] text-linha-suave">
 									{escreverData(foto.criadoEm)}
+									{(foto.emAndamento || foto.versoes > 0) && (
+										<span className="block font-semibold text-linha">
+											{foto.emAndamento
+												? "Criando imagem..."
+												: contarVersoes(foto.versoes)}
+										</span>
+									)}
 								</span>
 							</Link>
 						</li>
