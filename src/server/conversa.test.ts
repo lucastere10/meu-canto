@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { criarAmbiente } from "./ambientes.server";
+import { criarAmbiente, excluirFoto } from "./ambientes.server";
 import { criarArmazenamento } from "./armazenamento.server";
 import {
 	iniciarPergunta,
@@ -64,18 +64,23 @@ beforeEach(async () => {
 		{ id: OUTRO, name: "", email: "outro@example.com" },
 	]);
 	({ id: ambienteId } = await criarAmbiente(banco, MAE, "Sala"));
-	[{ id: fotoId }] = await banco
+	fotoId = await novaFoto();
+});
+
+async function novaFoto() {
+	const [{ id }] = await banco
 		.insert(esquema.imagens)
 		.values({ ambienteId, largura: 400, altura: 300, enviadaEm: new Date() })
 		.returning({ id: esquema.imagens.id });
-	await armazenamento.salvar(MAE, fotoId, { original: JPEG, miniatura: JPEG });
-});
+	await armazenamento.salvar(MAE, id, { original: JPEG, miniatura: JPEG });
+	return id;
+}
 
-async function perguntar(pergunta: string) {
+async function perguntar(pergunta: string, foto = fotoId) {
 	const resultado = await iniciarPergunta(
 		banco,
 		MAE,
-		{ fotoId, pergunta },
+		{ fotoId: foto, pergunta },
 		LIMITE,
 	);
 	if (!resultado.ok) throw new Error(resultado.motivo);
@@ -83,8 +88,8 @@ async function perguntar(pergunta: string) {
 	return resultado.mensagemId;
 }
 
-async function mensagens() {
-	return (await obterConversa(banco, MAE, ambienteId))?.mensagens ?? [];
+async function mensagens(foto = fotoId) {
+	return (await obterConversa(banco, MAE, foto))?.mensagens ?? [];
 }
 
 async function consumo() {
@@ -149,6 +154,27 @@ describe("conversa", () => {
 		expect(JSON.stringify(segunda.input).match(/data:image/g)).toHaveLength(1);
 	});
 
+	test("cada foto tem as próprias ideias, que somem junto com ela", async () => {
+		const outra = await novaFoto();
+		await perguntar("Sobre a primeira");
+		await perguntar("Sobre a segunda", outra);
+
+		expect((await mensagens()).map((m) => m.pergunta)).toEqual([
+			"Sobre a primeira",
+		]);
+		expect((await mensagens(outra)).map((m) => m.pergunta)).toEqual([
+			"Sobre a segunda",
+		]);
+		// A IA também não mistura uma foto com a outra.
+		expect(JSON.stringify(openai.conversas[1].input)).not.toContain(
+			"Sobre a primeira",
+		);
+
+		await excluirFoto(banco, armazenamento, MAE, outra);
+		const restantes = await banco.select().from(esquema.mensagens);
+		expect(restantes.map((m) => m.pergunta)).toEqual(["Sobre a primeira"]);
+	});
+
 	test("a falha devolve o limite e dá para tentar de novo", async () => {
 		openai.situacao.falhas = [{ status: 500 }, { status: 500 }];
 		const id = await perguntar("Vai falhar");
@@ -193,7 +219,7 @@ describe("conversa", () => {
 
 	test("ninguém lê nem escreve na conversa de outra pessoa", async () => {
 		const id = await perguntar("Oi");
-		expect(await obterConversa(banco, OUTRO, ambienteId)).toBeNull();
+		expect(await obterConversa(banco, OUTRO, fotoId)).toBeNull();
 		expect(
 			await iniciarPergunta(banco, OUTRO, { fotoId, pergunta: "Oi" }, LIMITE),
 		).toEqual({ ok: false, motivo: "nao_encontrada" });

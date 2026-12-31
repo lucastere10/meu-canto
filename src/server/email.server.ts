@@ -15,19 +15,20 @@ type Mensagem = {
 	replyTo?: string;
 };
 
-// Em desenvolvimento, sem a chave do Resend, o texto sai no terminal.
+// Em desenvolvimento, nenhum e-mail sai, mesmo com a chave do Resend no .env: o
+// texto aparece no terminal.
 async function enviar(
 	env: Configuracao,
 	operacao: string,
 	mensagem: Mensagem,
 	noTerminal: string,
 ) {
-	if (!env.RESEND_API_KEY || !env.EMAIL_REMETENTE) {
-		if (env.NODE_ENV === "production") {
-			throw new Error("Envio de e-mail sem configuração em produção.");
-		}
+	if (env.NODE_ENV !== "production") {
 		console.info(`\n[Meu Canto] ${noTerminal}\n`);
 		return;
+	}
+	if (!env.RESEND_API_KEY || !env.EMAIL_REMETENTE) {
+		throw new Error("Envio de e-mail sem configuração em produção.");
 	}
 	const resend = new Resend(env.RESEND_API_KEY);
 	const completa: CreateEmailOptions = {

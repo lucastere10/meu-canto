@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { type Auth, criarAuth, lerUsuario } from "./auth.server";
+import {
+	type Auth,
+	criarAuth,
+	lerUsuario,
+	origensDeDesenvolvimento,
+} from "./auth.server";
 import * as esquema from "./db/esquema.server";
 
 const URL_BASE = "http://localhost:3000";
@@ -74,6 +79,38 @@ const cabecalhosDaSessao = (resposta: Response) =>
 	emCabecalho(cookiesDe(resposta.headers.getSetCookie()));
 
 const ignorar = () => {};
+
+describe("endereço de onde vem o pedido", () => {
+	const NA_REDE = "http://192.168.1.2:3000";
+
+	// A biblioteca não confere a origem dos pedidos em testes. Aqui a pergunta vai
+	// direto para quem decide.
+	async function aceita(NODE_ENV: string, origem: string) {
+		const { $context } = criarAuth({
+			banco,
+			segredo: "segredo-de-teste-com-mais-de-32-caracteres",
+			url: NA_REDE,
+			outrasOrigens: origensDeDesenvolvimento({
+				NODE_ENV,
+				BETTER_AUTH_URL: NA_REDE,
+			}),
+			emailsAutorizados: autorizados,
+			enviarCodigo: async () => {},
+		});
+		return (await $context).isTrustedOrigin(origem);
+	}
+
+	test("em desenvolvimento, vale o da rede e o localhost", async () => {
+		expect(await aceita("development", NA_REDE)).toBe(true);
+		expect(await aceita("development", URL_BASE)).toBe(true);
+		expect(await aceita("development", "http://outro.com")).toBe(false);
+	});
+
+	test("em produção, só vale o endereço do app", async () => {
+		expect(await aceita("production", NA_REDE)).toBe(true);
+		expect(await aceita("production", URL_BASE)).toBe(false);
+	});
+});
 
 describe("login por código", () => {
 	test("e-mail autorizado recebe 6 dígitos e entra", async () => {

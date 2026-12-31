@@ -113,6 +113,7 @@ export async function responderPergunta(
 				.where(
 					and(
 						eq(mensagens.ambienteId, atual.ambienteId),
+						eq(mensagens.fotoId, atual.fotoId),
 						eq(mensagens.status, "pronta"),
 						lt(mensagens.criadoEm, atual.criadoEm),
 					),
@@ -169,28 +170,29 @@ async function encerrarComErro(
 	}
 }
 
+// As ideias são de cada foto. O ambiente entra na busca só para usar o índice.
 export async function obterConversa(
 	banco: Banco,
 	usuarioId: string,
-	ambienteId: string,
+	fotoId: string,
 ) {
-	const [ambiente] = await banco
-		.select({
-			id: ambientes.id,
-			nome: ambientes.nome,
-			padrao: ambientes.padrao,
-		})
-		.from(ambientes)
+	const [foto] = await banco
+		.select({ ambienteId: imagens.ambienteId })
+		.from(imagens)
+		.innerJoin(ambientes, eq(ambientes.id, imagens.ambienteId))
 		.where(
-			and(eq(ambientes.id, ambienteId), eq(ambientes.usuarioId, usuarioId)),
+			and(
+				eq(imagens.id, fotoId),
+				eq(ambientes.usuarioId, usuarioId),
+				isNull(imagens.geracaoId),
+			),
 		);
-	if (!ambiente) return null;
+	if (!foto) return null;
 
 	const listar = () =>
 		banco
 			.select({
 				id: mensagens.id,
-				fotoId: mensagens.fotoId,
 				pergunta: mensagens.pergunta,
 				resposta: mensagens.resposta,
 				ideias: mensagens.ideias,
@@ -199,23 +201,15 @@ export async function obterConversa(
 				atualizadoEm: mensagens.atualizadoEm,
 			})
 			.from(mensagens)
-			.where(eq(mensagens.ambienteId, ambienteId))
-			.orderBy(asc(mensagens.criadoEm));
-
-	const [fotos, lidas] = await Promise.all([
-		banco
-			.select({ id: imagens.id, criadoEm: imagens.criadoEm })
-			.from(imagens)
 			.where(
 				and(
-					eq(imagens.ambienteId, ambienteId),
-					isNull(imagens.geracaoId),
-					isNotNull(imagens.enviadaEm),
+					eq(mensagens.ambienteId, foto.ambienteId),
+					eq(mensagens.fotoId, fotoId),
 				),
 			)
-			.orderBy(desc(imagens.criadoEm)),
-		listar(),
-	]);
+			.orderBy(asc(mensagens.criadoEm));
+
+	const lidas = await listar();
 
 	// Se o servidor reiniciou no meio, ninguém mais vai responder.
 	const limite = Date.now() - PARADA_APOS_MS;
@@ -229,8 +223,6 @@ export async function obterConversa(
 	const lista = paradas.length > 0 ? await listar() : lidas;
 
 	return {
-		ambiente,
-		fotos,
 		mensagens: lista.map(({ atualizadoEm: _, ...mensagem }) => mensagem),
 	};
 }

@@ -1,7 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	redirect,
+	useRouter,
+} from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import { Botao, estiloCampo, estiloLink } from "../components/botao";
+import { Botao, estiloCampo, estilos } from "../components/botao";
+import { IconeTrocar, IconeVoltar } from "../components/icones";
+import { Panos } from "../components/tecido";
 import { authCliente } from "../lib/auth-cliente";
 import { buscarUsuario } from "../lib/sessao";
 
@@ -9,6 +16,7 @@ export const Route = createFileRoute("/entrar")({
 	beforeLoad: async () => {
 		if (await buscarUsuario()) throw redirect({ to: "/app" });
 	},
+	head: () => ({ meta: [{ title: "Entrar | Meu Canto" }] }),
 	component: Entrar,
 });
 
@@ -91,14 +99,25 @@ function Entrar() {
 	}
 
 	return (
-		<main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-12">
-			<form onSubmit={enviarFormulario} className="flex flex-col gap-5">
+		<main className="relative grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[7fr_5fr] lg:grid-rows-1">
+			<div className="h-52 px-4 pt-16 lg:h-dvh lg:px-0 lg:pt-0 lg:pl-14">
+				<Panos soltos={etapa === "codigo" ? codigo.length : undefined} />
+			</div>
+			<Link
+				to="/"
+				className="absolute top-0 left-0 flex min-h-16 w-full items-center bg-garrafa px-4 font-nome text-[1.625rem] lg:w-auto lg:pr-10 lg:pl-14"
+			>
+				Meu Canto
+			</Link>
+			<form
+				onSubmit={enviarFormulario}
+				className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pt-9 pb-8 lg:max-w-lg lg:self-center lg:px-14 lg:pt-8"
+			>
 				{etapa === "email" ? (
 					<>
-						<h1 className="text-[2.125rem]">Entrar</h1>
-						<label htmlFor="email" className="text-xl">
-							Qual é o seu e-mail?
-						</label>
+						<h1 className="text-[2.125rem]">
+							<label htmlFor="email">Qual é o seu e-mail?</label>
+						</h1>
 						<input
 							key="email"
 							id="email"
@@ -107,11 +126,15 @@ function Entrar() {
 							required
 							value={email}
 							onChange={(evento) => setEmail(evento.target.value)}
+							aria-describedby="convite"
 							className={estiloCampo}
 						/>
 						<Botao type="submit" disabled={ocupado}>
 							{ocupado ? "Enviando..." : "Receber código"}
 						</Botao>
+						<p id="convite" className="text-linha-suave">
+							Você entra com um código, sem senha. Só para convidados.
+						</p>
 					</>
 				) : (
 					<>
@@ -123,33 +146,36 @@ function Entrar() {
 							Se <strong>{email.trim()}</strong> tiver acesso, um código de 6
 							números chega em instantes.
 						</label>
-						<input
-							key="codigo"
-							id="codigo"
-							type="text"
-							inputMode="numeric"
-							autoComplete="one-time-code"
-							required
-							pattern="[0-9]{6}"
-							title="Os 6 números do código"
-							// biome-ignore lint/a11y/noAutofocus: a pessoa acabou de pedir o código para digitar aqui
-							autoFocus
-							value={codigo}
-							onChange={(evento) => digitarCodigo(evento.target.value)}
-							className={`${estiloCampo} text-center text-3xl tracking-[0.2em] tabular-nums`}
-						/>
-						<Botao type="submit" disabled={ocupado}>
-							{ocupado ? "Um instante..." : "Entrar"}
-						</Botao>
-						<div className="flex flex-wrap justify-between gap-x-6">
+						<div className="flex items-center gap-3">
+							<input
+								key="codigo"
+								id="codigo"
+								type="text"
+								inputMode="numeric"
+								autoComplete="one-time-code"
+								required
+								pattern="[0-9]{6}"
+								title="Os 6 números do código"
+								// biome-ignore lint/a11y/noAutofocus: a pessoa acabou de pedir o código para digitar aqui
+								autoFocus
+								value={codigo}
+								onChange={(evento) => digitarCodigo(evento.target.value)}
+								className={`${estiloCampo} min-w-0 flex-1 text-center text-3xl! tracking-[0.2em] tabular-nums`}
+							/>
+							<Botao type="submit" disabled={ocupado} className="self-center!">
+								{ocupado ? "Abrindo" : "Entrar"}
+							</Botao>
+						</div>
+						<div className="flex flex-wrap gap-x-7">
 							<button
 								type="button"
 								disabled={ocupado}
 								onClick={async () => {
 									if (await pedirCodigo()) setAviso("Pedimos um novo código.");
 								}}
-								className={estiloLink}
+								className={estilos.secundario}
 							>
+								<IconeTrocar />
 								Pedir novo código
 							</button>
 							<button
@@ -160,14 +186,15 @@ function Entrar() {
 									setErro("");
 									setAviso("");
 								}}
-								className={estiloLink}
+								className={estilos.secundario}
 							>
+								<IconeVoltar />
 								Trocar e-mail
 							</button>
 						</div>
 					</>
 				)}
-				<div aria-live="polite" className="min-h-14 text-lg">
+				<div aria-live="polite" className="text-lg">
 					{erro && <p className="text-aviso">{erro}</p>}
 					{aviso && <p>{aviso}</p>}
 				</div>

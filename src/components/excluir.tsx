@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Botao } from "./botao";
+import { IconeLixeira, IconeVoltar } from "./icones";
 
 // Fora do componente para o foco não voltar a cada atualização da tela.
 const focar = (elemento: HTMLElement | null) => elemento?.focus();
@@ -27,6 +28,7 @@ export function Excluir({
 				estilo="excluir"
 				onClick={() => setEtapa("confirmar")}
 			>
+				<IconeLixeira />
 				{rotulo}
 			</Botao>
 		);
@@ -44,11 +46,11 @@ export function Excluir({
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex basis-full flex-col gap-2">
 			<p ref={focar} tabIndex={-1} className="text-xl outline-none">
 				{pergunta}
 			</p>
-			<div className="flex flex-col gap-3 sm:flex-row">
+			<div className="flex flex-wrap gap-x-9">
 				<Botao
 					estilo="secundario"
 					disabled={etapa === "excluindo"}
@@ -57,6 +59,7 @@ export function Excluir({
 						setEtapa("fechado");
 					}}
 				>
+					<IconeVoltar />
 					Manter
 				</Botao>
 				<Botao
@@ -64,6 +67,7 @@ export function Excluir({
 					disabled={etapa === "excluindo"}
 					onClick={confirmar}
 				>
+					<IconeLixeira />
 					{etapa === "excluindo" ? "Excluindo..." : rotulo}
 				</Botao>
 			</div>
