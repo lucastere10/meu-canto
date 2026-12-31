@@ -11,7 +11,7 @@ O escopo, as decisões e as fases estão em [docs/planejamento.md](docs/planejam
 3. Crie as tabelas: `bun run db:migrar`
 4. Abra o app: `bun run dev`, em http://localhost:3000
 
-Sem `RESEND_API_KEY`, o código de acesso aparece no terminal em vez de ir por e-mail.
+Em desenvolvimento, nenhum e-mail sai: o código de acesso e as mensagens de contato aparecem no terminal, mesmo com `RESEND_API_KEY` preenchida.
 
 ### Testar o microfone e o compartilhamento no celular
 

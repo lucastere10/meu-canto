@@ -5,7 +5,7 @@ import { emailOTP } from "better-auth/plugins";
 import { obterBanco } from "./db/conexao.server";
 import * as esquema from "./db/esquema.server";
 import { enviarCodigo } from "./email.server";
-import { obterEnv } from "./env.server";
+import { type Env, obterEnv } from "./env.server";
 import { anotar, mascararEmail, registrar } from "./registro.server";
 
 const ROTA_ENVIAR_CODIGO = "/email-otp/send-verification-otp";
@@ -18,6 +18,7 @@ type Opcoes = {
 	banco: Parameters<typeof drizzleAdapter>[0];
 	segredo: string;
 	url: string;
+	outrasOrigens?: string[];
 	emailsAutorizados: ReadonlySet<string>;
 	enviarCodigo: (email: string, codigo: string) => Promise<void>;
 };
@@ -30,6 +31,7 @@ export function criarAuth(opcoes: Opcoes) {
 	return betterAuth({
 		appName: "Meu Canto",
 		baseURL: opcoes.url,
+		trustedOrigins: opcoes.outrasOrigens,
 		secret: opcoes.segredo,
 		telemetry: { enabled: false },
 		logger: {
@@ -102,6 +104,17 @@ export function criarAuth(opcoes: Opcoes) {
 
 export type Auth = ReturnType<typeof criarAuth>;
 
+// Em desenvolvimento, o .env costuma ter o endereço deste computador na rede, para
+// abrir o app no celular. O localhost precisa valer ao mesmo tempo.
+export function origensDeDesenvolvimento(
+	env: Pick<Env, "NODE_ENV" | "BETTER_AUTH_URL">,
+) {
+	if (env.NODE_ENV === "production") return [];
+	const local = new URL(env.BETTER_AUTH_URL);
+	local.hostname = "localhost";
+	return [local.origin];
+}
+
 let auth: Auth | undefined;
 
 export function obterAuth(): Auth {
@@ -111,6 +124,7 @@ export function obterAuth(): Auth {
 			banco: obterBanco(),
 			segredo: env.BETTER_AUTH_SECRET,
 			url: env.BETTER_AUTH_URL,
+			outrasOrigens: origensDeDesenvolvimento(env),
 			emailsAutorizados: env.EMAILS_AUTORIZADOS,
 			enviarCodigo: (email, codigo) =>
 				enviarCodigo(env, email, codigo, VALIDADE_DO_CODIGO_EM_MINUTOS),
