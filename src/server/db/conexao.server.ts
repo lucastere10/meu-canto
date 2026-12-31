@@ -15,10 +15,16 @@ type Consulta = {
 	complete: number | null;
 };
 
+// Em desenvolvimento, este arquivo roda de novo a cada recarga, no mesmo processo.
+// Sem desfazer a medição anterior, cada aviso sairia uma vez por recarga.
+const global = globalThis as { pararDeMedirConsultas?: () => void };
+
 function medirConsultas() {
+	global.pararDeMedirConsultas?.();
 	const medidas = new WeakMap<object, ReturnType<typeof iniciarMedida>>();
 	const ignorar = () => {};
-	tracingChannel<unknown, Consulta>("postgres:query").subscribe({
+	const canal = tracingChannel<unknown, Consulta>("postgres:query");
+	const ouvinte: Parameters<typeof canal.subscribe>[0] = {
 		start: (consulta) => {
 			medidas.set(consulta, iniciarMedida("banco"));
 		},
@@ -38,7 +44,9 @@ function medirConsultas() {
 		end: ignorar,
 		asyncStart: ignorar,
 		error: ignorar,
-	});
+	};
+	canal.subscribe(ouvinte);
+	global.pararDeMedirConsultas = () => canal.unsubscribe(ouvinte);
 }
 
 function conectar() {
