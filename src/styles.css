@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Só a pasta src. Sem isso, no Docker, o Tailwind lê também o dist recém-gerado,
+   e o servidor pede um arquivo de estilos com outro nome, que não existe. */
+@import "tailwindcss" source(".");
 
 @font-face {
   font-family: "Bree Serif";

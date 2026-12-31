@@ -95,9 +95,16 @@ const arquivos = await listarArquivos();
 // Um ensaio antes de abrir a porta. Se faltar configuração, esta versão não
 // recebe ninguém, e o Cloud Run mantém a anterior no ar.
 const ensaio = await app.fetch(new Request("http://localhost/"));
-await ensaio.text();
+const pagina = await ensaio.text();
 if (ensaio.status >= 500) {
 	console.error("A página inicial não abriu. O motivo está na linha acima.");
+	process.exit(1);
+}
+const perdidos = (pagina.match(/\/assets\/[\w.-]+/g) ?? []).filter(
+	(nome) => !arquivos.has(nome),
+);
+if (perdidos.length) {
+	console.error(`A página inicial pede arquivos que não existem: ${perdidos}`);
 	process.exit(1);
 }
 

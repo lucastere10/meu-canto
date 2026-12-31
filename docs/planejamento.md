@@ -1,6 +1,6 @@
 # Meu Canto: minuta e plano de desenvolvimento
 
-Versão 9, 30/12/2026. Fases 1 a 5 programadas e código da Fase 6 pronto, ainda sem publicar. Todas foram usadas de verdade; na Fase 5, falta confirmar que um contato chega ao e-mail.
+Versão 10, 31/12/2026. As seis fases estão no ar em https://meucanto.caldasdev.com.br, na versão 1.0.0. No app publicado, falta usar o ditado, confirmar que um contato chega ao e-mail e instalar no celular dela.
 
 ## 1. O projeto
 
@@ -244,8 +244,8 @@ O passo a passo está em [publicacao.md](publicacao.md). O Grafana fica para dep
 **Para validar as Fases 1 e 2**
 
 - [x] Aceitar ou mudar as propostas da seção 2
-- [ ] Criar o projeto no Neon, em Ohio, com um bucket privado chamado `fotos`
-- [ ] Preencher o `.env` a partir do `.env.example` e rodar `bun run db:migrar` e `bun run fotos:conferir`
+- [x] Criar o projeto no Neon, em Ohio, com um bucket privado chamado `fotos`
+- [x] Preencher o `.env` a partir do `.env.example` e rodar `bun run db:migrar` e `bun run fotos:conferir`
 
 **Para validar a Fase 3**
 
@@ -264,13 +264,13 @@ O passo a passo está em [publicacao.md](publicacao.md). O Grafana fica para dep
 
 - [x] E-mail que recebe os contatos
 - [x] Imagens da página pública: sala fictícia
-- [ ] Endereço do portfólio, em `ENDERECO_DO_PORTFOLIO` no `.env`
+- [x] Endereço do portfólio, no `cloudbuild.yaml`
 - [ ] Enviar um contato pela página e conferir se chega ao e-mail
 
 **Para concluir a Fase 6**
 
-- [ ] Seguir o [passo a passo](publicacao.md), do item 1 ao 6
-- [ ] Mapear o domínio e publicar de novo com ele
+- [x] Seguir o [passo a passo](publicacao.md), do item 1 ao 6
+- [x] Mapear o domínio e publicar de novo com ele
 - [ ] Instalar no celular dela
 
 O celular dela é Android, então os testes começam pelo Chrome do Android.
