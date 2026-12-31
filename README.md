@@ -32,12 +32,17 @@ O aviso aparece porque o certificado é feito neste computador, e não por uma e
 | `bun run dev:rede` | Abre também para o celular na mesma rede |
 | `bun run dev:https` | O mesmo, em `https`, para usar microfone e compartilhar |
 | `bun run test` | Roda os testes, sem precisar do Neon |
+| `bun run producao` | Gera e abre a versão de produção, que exige toda a configuração dela |
 | `bun run tipos` | Confere os tipos |
 | `bun run check` | Confere estilo e problemas no código |
 | `bun run db:gerar` | Cria uma migração a partir do esquema |
 | `bun run db:migrar` | Aplica as migrações no banco do `.env` |
 | `bun run imagens:comparar` | Compara modelos da OpenAI com as fotos de `fotos-de-teste/`. Gasta crédito |
 | `bun run fotos:conferir` | Testa o bucket do `.env`: envio, leitura, privacidade e exclusão |
+
+## Publicar
+
+Um envio para uma branch `release/x.y.z` publica no Cloud Run. O passo a passo está em [docs/publicacao.md](docs/publicacao.md).
 
 ## Ver o que está acontecendo
 
@@ -56,7 +61,7 @@ Cada pedido que chega ao servidor vira uma linha no terminal:
 - `abrirDitadoFn` e `celular ditado.concluido`: um ditado ao vivo que começou e terminou, com `ms` e `custo_usd` calculado pela duração. O som vai direto do celular para a OpenAI.
 - `celular ditado.falhou`: a `etapa` diz o que houve. `negado`, `sem_microfone` e `sem_suporte` são do microfone; `som_ao_vivo` e `ao_vivo` indicam que o app passou para a gravação de reserva.
 - `ditarFn`: a gravação de reserva virou texto, com `segundos` e `custo_usd`. Nem o áudio nem o texto são guardados ou registrados.
-- `geracao.executar`: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
+- `geracao.executar`, ou `POST /api/tarefas/geracao` em produção: a criação das imagens em segundo plano, com modelo, resultado e `custo_usd`.
 - `contato.robo` e `contato.limite_atingido`: mensagens da página pública que foram barradas. O conteúdo das mensagens nunca é registrado.
 - `Falha no servidor, pedido 3feb9aa9`: é só isso que o navegador recebe quando algo falha. Procure esse `pedido` no terminal para ver o erro completo.
 - Linhas `celular`: o que o servidor não veria sozinho, como chamadas que não saíram, envios ao bucket e telas que quebraram. Sem internet, ficam guardadas e chegam depois, com `atraso_s`.
@@ -77,4 +82,5 @@ Ao registrar algo novo, use `src/server/registro.server.ts` e nunca inclua códi
 - `src/routes`: páginas e rotas de API
 - `src/server`: código que só roda no servidor (login, banco, fotos, e-mail, registros)
 - `public`: ícones, manifesto, service worker e as fotos da sala de exemplo
+- `servidor.ts`: servidor de produção, com `Dockerfile` e `cloudbuild.yaml`
 - `drizzle`: migrações do banco

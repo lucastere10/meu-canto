@@ -18,6 +18,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppContaRouteImport } from './routes/app/conta'
 import { Route as AppNovoRouteImport } from './routes/app/novo'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiTarefasGeracaoRouteImport } from './routes/api/tarefas/geracao'
 import { Route as AppEstilosIndexRouteImport } from './routes/app/estilos/index'
 import { Route as AppEstilosEstiloIdRouteImport } from './routes/app/estilos/$estiloId'
 import { Route as AppEstilosNovoRouteImport } from './routes/app/estilos/novo'
@@ -71,6 +72,11 @@ const AppNovoRoute = AppNovoRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTarefasGeracaoRoute = ApiTarefasGeracaoRouteImport.update({
+  id: '/api/tarefas/geracao',
+  path: '/api/tarefas/geracao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppEstilosIndexRoute = AppEstilosIndexRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/app/novo': typeof AppNovoRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
   '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
   '/app/estilos/novo': typeof AppEstilosNovoRoute
   '/app/estilos/': typeof AppEstilosIndexRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/app/novo': typeof AppNovoRoute
   '/app': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
   '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
   '/app/estilos/novo': typeof AppEstilosNovoRoute
   '/app/estilos': typeof AppEstilosIndexRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/app/novo': typeof AppNovoRoute
   '/app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/tarefas/geracao': typeof ApiTarefasGeracaoRoute
   '/app/estilos/$estiloId': typeof AppEstilosEstiloIdRoute
   '/app/estilos/novo': typeof AppEstilosNovoRoute
   '/app/estilos/': typeof AppEstilosIndexRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/app/novo'
     | '/app/'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
     | '/app/estilos/$estiloId'
     | '/app/estilos/novo'
     | '/app/estilos/'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/app/novo'
     | '/app'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
     | '/app/estilos/$estiloId'
     | '/app/estilos/novo'
     | '/app/estilos'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/app/novo'
     | '/app/'
     | '/api/auth/$'
+    | '/api/tarefas/geracao'
     | '/app/estilos/$estiloId'
     | '/app/estilos/novo'
     | '/app/estilos/'
@@ -253,6 +265,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   ApiTelemetriaRoute: typeof ApiTelemetriaRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiTarefasGeracaoRoute: typeof ApiTarefasGeracaoRoute
   ApiFotosImagemIdVersaoRoute: typeof ApiFotosImagemIdVersaoRoute
 }
 
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tarefas/geracao': {
+      id: '/api/tarefas/geracao'
+      path: '/api/tarefas/geracao'
+      fullPath: '/api/tarefas/geracao'
+      preLoaderRoute: typeof ApiTarefasGeracaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/estilos/': {
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   ApiTelemetriaRoute: ApiTelemetriaRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiTarefasGeracaoRoute: ApiTarefasGeracaoRoute,
   ApiFotosImagemIdVersaoRoute: ApiFotosImagemIdVersaoRoute,
 }
 export const routeTree = rootRouteImport

@@ -29,6 +29,9 @@ function relerEnv() {
 export default defineConfig(({ command }) => {
 	if (command === "serve") relerEnv();
 	return {
+		// Em produção, o servidor leva junto as bibliotecas que usa. O contêiner fica
+		// sem node_modules: menor e mais rápido para acordar.
+		ssr: command === "build" ? { noExternal: true } : undefined,
 		plugins: [
 			tailwindcss(),
 			tanstackStart({
