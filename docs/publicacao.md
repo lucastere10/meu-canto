@@ -82,7 +82,7 @@ Depois, apague o `.env.producao` ou guarde o conteúdo em um gerenciador de senh
 ## 4. GitHub
 
 ```powershell
-gh repo create lucastere10/meu-canto --private --source=. --remote=origin
+gh repo create lucastere10/meu-canto --public --source=. --remote=origin
 ```
 
 ```powershell
